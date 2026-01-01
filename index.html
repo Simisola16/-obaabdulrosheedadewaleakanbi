@@ -1235,7 +1235,14 @@ async function loadGallery() {
         });
 
         // Gallery functionality
-        let galleryImages = [];
+        let galleryImages = [
+            {src: "image/telu 25.jpg", title: "Traditional Coronation Ceremony", date: "November 2015"},
+            {src: "image/telu 28.jpg", title: "Community Development Visit", date: "January 2023"},
+            {src: "image/telu 17.jpg", title: "Annual Cultural Festival", date: "August 2022"},
+            {src: "image/telu 21.jpg", title: "Diplomatic Meeting", date: "March 2023"},
+            {src: "image/telu 12.jpg", title: "Royal Court Session", date: "February 2023"},
+            {src: "image/telu 14.jpg", title: "Youth Empowerment Program", date: "May 2023"}
+        ];
         const modal = document.getElementById('galleryModal');
         const modalImg = document.getElementById('modalImg');
         const modalCaption = document.getElementById('modalCaption');
@@ -1280,10 +1287,7 @@ async function loadGallery() {
             }
         });
 
-        // Update galleryImages array after loading
-        setTimeout(() => {
-            galleryImages = window.galleryImages;
-        }, 1000);
+
     </script>
     <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-D364X8Z8Q2"></script>
