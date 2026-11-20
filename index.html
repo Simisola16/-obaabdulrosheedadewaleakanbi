@@ -116,6 +116,38 @@
             cursor: pointer;
         }
 
+        /* Navbar Shrink on Scroll */
+        header,
+        header .header-content,
+        header .logo-image img,
+        header .logo-text h1,
+        header .logo-text p,
+        header nav a {
+            transition: all 0.3s ease;
+        }
+
+        header.scrolled {
+            padding: 2px 0;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+        }
+
+        header.scrolled .logo-image img {
+            width: 68px;
+        }
+
+        header.scrolled .logo-text h1 {
+            font-size: 0.9rem;
+        }
+
+        header.scrolled .logo-text p {
+            font-size: 0.78rem;
+        }
+
+        header.scrolled nav a {
+            font-size: 0.98rem;
+            padding: 4px 8px;
+        }
+
         /* Professional Marquee */
         .ticker-container {
             background: var(--gold);
@@ -946,7 +978,7 @@
             </div>
             <div class="gallery-container">
                 <div class="gallery-item" onclick="openModal(0)">
-                    <img src="image/telu 25.jpg" alt="Traditional Coronation Ceremony">
+                    <img src="image/oluwo-coronatoin.jpg" alt="Traditional Coronation Ceremony">
                     <div class="gallery-caption">
                         <h3>Traditional Coronation Ceremony</h3>
                         <p>November 2015</p>
@@ -1049,26 +1081,20 @@
         </div>
     </footer>
 
-    <!-- Firebase Scripts -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
-        import { getFirestore, doc, getDoc, collection, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
+    <!-- MongoDB Backend API Scripts -->
+    <script src="api-config.js"></script>
+    <script>
+        const { apiRequest, formatDisplayDate } = window.OluwoAPI;
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyBaQDRdl5mmCsCkL4kf6r_rNrL-m-s6_cg",
-            authDomain: "oluwo-iwo.firebaseapp.com",
-            projectId: "oluwo-iwo",
-            storageBucket: "oluwo-iwo.firebasestorage.app",
-            messagingSenderId: "432608907887",
-            appId: "1:432608907887:web:d51e88237a7097b68fb39a",
-            measurementId: "G-D364X8Z8Q2"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-
-        // Global gallery images array
-        window.galleryImages = [];
+        // Global gallery images array (fallback static images until MongoDB loads)
+        window.galleryImages = [
+            {src: "image/oluwo-coronatoin.jpg", title: "Traditional Coronation Ceremony", date: "November 2015"},
+            {src: "image/telu 28.jpg", title: "Community Development Visit", date: "January 2023"},
+            {src: "image/telu 17.jpg", title: "Annual Cultural Festival", date: "August 2022"},
+            {src: "image/telu 21.jpg", title: "Diplomatic Meeting", date: "March 2023"},
+            {src: "image/telu 12.jpg", title: "Royal Court Session", date: "February 2023"},
+            {src: "image/telu 14.jpg", title: "Youth Empowerment Program", date: "May 2023"}
+        ];
 
         // Load all data on page load
         document.addEventListener('DOMContentLoaded', () => {
@@ -1080,10 +1106,12 @@
 
         async function loadHeroImage() {
             try {
-                const docSnap = await getDoc(doc(db, 'settings', 'hero'));
-                if (docSnap.exists()) {
+                const res = await apiRequest('/settings/hero');
+                if (res && res.exists && res.data && res.data.url) {
                     const heroImage = document.querySelector('.hero-image');
-                    heroImage.style.backgroundImage = `url('${docSnap.data().url}')`;
+                    if (heroImage) {
+                        heroImage.style.backgroundImage = `url('${res.data.url}')`;
+                    }
                 }
             } catch (error) {
                 console.error('Error loading hero image:', error);
@@ -1096,41 +1124,22 @@
             newsCards.forEach(card => card.remove()); // Remove static cards
 
             try {
-                const q = query(collection(db, 'news'), orderBy('createdAt', 'desc'));
-                const querySnapshot = await getDocs(q);
-                let count = 0;
-                querySnapshot.forEach((doc) => {
-                    if (count >= 4) return; // Limit to 4 news items
-                    const data = doc.data();
+                const res = await apiRequest('/news?limit=4');
+                const items = (res && res.items) || [];
+                items.forEach((data) => {
                     const newsCard = document.createElement('div');
                     newsCard.className = 'news-card';
                     newsCard.innerHTML = `
                         <div class="news-image">
-                            <img src="${data.media}" alt="${data.title}">
+                            <img src="${data.media || data.image || ''}" alt="${data.title || 'Royal News'}">
                         </div>
                         <div class="news-content">
-                            <span class="news-date"><i class="fas fa-calendar"></i> ${(() => {
-                                let displayDate = 'No date';
-                                try {
-                                    if (data.date && typeof data.date.toDate === 'function') {
-                                        displayDate = data.date.toDate().toLocaleDateString();
-                                    } else if (data.date) {
-                                        const d = new Date(data.date);
-                                        if (!isNaN(d.getTime())) {
-                                            displayDate = d.toLocaleDateString();
-                                        }
-                                    }
-                                } catch (e) {
-                                    displayDate = 'Invalid date';
-                                }
-                                return displayDate;
-                            })()}</span>
-                            <h3 class="news-title">${data.title}</h3>
+                            <span class="news-date"><i class="fas fa-calendar"></i> ${formatDisplayDate(data.date)}</span>
+                            <h3 class="news-title">${data.title || ''}</h3>
                             <a href="/pages/news.html" class="read-more">Read More <i class="fas fa-arrow-right"></i></a>
                         </div>
                     `;
                     newsContainer.appendChild(newsCard);
-                    count++;
                 });
             } catch (error) {
                 console.error('Error loading news:', error);
@@ -1142,73 +1151,63 @@
             activitiesContainer.innerHTML = ''; // Clear static content
 
             try {
-                const q = query(collection(db, 'activities'), orderBy('createdAt', 'desc'));
-                const querySnapshot = await getDocs(q);
-                let count = 0;
-                querySnapshot.forEach((doc) => {
-                    if (count >= 4) return;
-                    const data = doc.data();
+                const res = await apiRequest('/activities?limit=4');
+                const items = (res && res.items) || [];
+                items.forEach((data) => {
+                    const status = data.status || 'upcoming';
                     const activityCard = document.createElement('div');
                     activityCard.className = 'activity-card';
                     activityCard.innerHTML = `
                         <div class="activity-img">
-                            <img src="${data.media}" alt="${data.title}">
+                            <img src="${data.media || data.image || ''}" alt="${data.title || 'Royal Activity'}">
                         </div>
                         <div class="activity-content">
                             <div class="activity-date">
-                                <i class="fas fa-calendar"></i> ${data.date}
+                                <i class="fas fa-calendar"></i> ${data.date || ''}
                             </div>
-                            <h3 class="activity-title">${data.title}</h3>
-                            <p class="activity-desc">${data.desc}</p>
-                            <span class="activity-status status-${data.status}">${data.status.charAt(0).toUpperCase() + data.status.slice(1)}</span>
+                            <h3 class="activity-title">${data.title || ''}</h3>
+                            <p class="activity-desc">${data.desc || ''}</p>
+                            <span class="activity-status status-${status}">${status.charAt(0).toUpperCase() + status.slice(1)}</span>
                         </div>
                     `;
                     activitiesContainer.appendChild(activityCard);
-                    count++;
                 });
             } catch (error) {
                 console.error('Error loading activities:', error);
             }
         }
 
-async function loadGallery() {
-    const galleryContainer = document.querySelector('.gallery-container');
-    galleryContainer.innerHTML = ''; // Clear static content
-    window.galleryImages = [];
+        async function loadGallery() {
+            const galleryContainer = document.querySelector('.gallery-container');
 
-    try {
-        const q = query(collection(db, 'gallery'), orderBy('createdAt', 'desc'));
-        const querySnapshot = await getDocs(q);
-        let index = 0;
-        let count = 0;
-        querySnapshot.forEach((doc) => {
-            // Limit to 6 images
-            if (count >= 6) return;
-            
-            const data = doc.data();
-            window.galleryImages.push({
-                src: data.src,
-                title: data.title,
-                date: data.date
-            });
-            const galleryItem = document.createElement('div');
-            galleryItem.className = 'gallery-item';
-            galleryItem.onclick = () => openModal(index);
-            galleryItem.innerHTML = `
-                <img src="${data.src}" alt="${data.title}">
-                <div class="gallery-caption">
-                    <h3>${data.title}</h3>
-                    <p>${data.date}</p>
-                </div>
-            `;
-            galleryContainer.appendChild(galleryItem);
-            index++;
-            count++;
-        });
-    } catch (error) {
-        console.error('Error loading gallery:', error);
-    }
-}
+            try {
+                const res = await apiRequest('/gallery?limit=6');
+                const items = (res && res.items) || [];
+                galleryContainer.innerHTML = '';
+                window.galleryImages = [];
+
+                items.forEach((data, idx) => {
+                    window.galleryImages.push({
+                        src: data.src,
+                        title: data.title || '',
+                        date: data.date || ''
+                    });
+                    const galleryItem = document.createElement('div');
+                    galleryItem.className = 'gallery-item';
+                    galleryItem.onclick = () => openModal(idx);
+                    galleryItem.innerHTML = `
+                        <img src="${data.src}" alt="${data.title || 'Gallery Image'}">
+                        <div class="gallery-caption">
+                            <h3>${data.title || ''}</h3>
+                            <p>${data.date || ''}</p>
+                        </div>
+                    `;
+                    galleryContainer.appendChild(galleryItem);
+                });
+            } catch (error) {
+                console.error('Error loading gallery:', error);
+            }
+        }
     </script>
 
     <script>
@@ -1235,23 +1234,17 @@ async function loadGallery() {
         });
 
         // Gallery functionality
-        let galleryImages = [
-            {src: "image/telu 25.jpg", title: "Traditional Coronation Ceremony", date: "November 2015"},
-            {src: "image/telu 28.jpg", title: "Community Development Visit", date: "January 2023"},
-            {src: "image/telu 17.jpg", title: "Annual Cultural Festival", date: "August 2022"},
-            {src: "image/telu 21.jpg", title: "Diplomatic Meeting", date: "March 2023"},
-            {src: "image/telu 12.jpg", title: "Royal Court Session", date: "February 2023"},
-            {src: "image/telu 14.jpg", title: "Youth Empowerment Program", date: "May 2023"}
-        ];
         const modal = document.getElementById('galleryModal');
         const modalImg = document.getElementById('modalImg');
         const modalCaption = document.getElementById('modalCaption');
         let currentIndex = 0;
 
         function openModal(index) {
+            const imgs = window.galleryImages || [];
+            if (!imgs[index]) return;
             currentIndex = index;
-            modalImg.src = galleryImages[index].src;
-            modalCaption.innerHTML = `<h3>${galleryImages[index].title}</h3><p>${galleryImages[index].date}</p>`;
+            modalImg.src = imgs[index].src;
+            modalCaption.innerHTML = `<h3>${imgs[index].title || ''}</h3><p>${imgs[index].date || ''}</p>`;
             modal.style.display = 'block';
             document.body.style.overflow = 'hidden';
         }
@@ -1262,9 +1255,11 @@ async function loadGallery() {
         }
 
         function changeSlide(direction) {
-            currentIndex = (currentIndex + direction + galleryImages.length) % galleryImages.length;
-            modalImg.src = galleryImages[currentIndex].src;
-            modalCaption.innerHTML = `<h3>${galleryImages[currentIndex].title}</h3><p>${galleryImages[currentIndex].date}</p>`;
+            const imgs = window.galleryImages || [];
+            if (!imgs.length) return;
+            currentIndex = (currentIndex + direction + imgs.length) % imgs.length;
+            modalImg.src = imgs[currentIndex].src;
+            modalCaption.innerHTML = `<h3>${imgs[currentIndex].title || ''}</h3><p>${imgs[currentIndex].date || ''}</p>`;
         }
 
         // Close modal when clicking outside the image

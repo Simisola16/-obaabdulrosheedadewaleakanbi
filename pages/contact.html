@@ -116,6 +116,38 @@
             cursor: pointer;
         }
 
+        /* Navbar Shrink on Scroll */
+        header,
+        header .header-content,
+        header .logo-image img,
+        header .logo-text h1,
+        header .logo-text p,
+        header nav a {
+            transition: all 0.3s ease;
+        }
+
+        header.scrolled {
+            padding: 0.35rem 0;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+        }
+
+        header.scrolled .logo-image img {
+            width: 68px;
+        }
+
+        header.scrolled .logo-text h1 {
+            font-size: 0.9rem;
+        }
+
+        header.scrolled .logo-text p {
+            font-size: 0.78rem;
+        }
+
+        header.scrolled nav a {
+            font-size: 0.98rem;
+            padding: 4px 8px;
+        }
+
         /* Professional Marquee */
         .ticker-container {
             background: var(--gold);
@@ -595,23 +627,10 @@
             });
         });
     </script>
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
-        import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyBaQDRdl5mmCsCkL4kf6r_rNrL-m-s6_cg",
-            authDomain: "oluwo-iwo.firebaseapp.com",
-            projectId: "oluwo-iwo",
-            storageBucket: "oluwo-iwo.firebasestorage.app",
-            messagingSenderId: "432608907887",
-            appId: "1:432608907887:web:d51e88237a7097b68fb39a",
-            measurementId: "G-D364X8Z8Q2"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-
+    <!-- MongoDB Backend API Scripts -->
+    <script src="../api-config.js"></script>
+    <script>
+        const { apiRequest } = window.OluwoAPI;
         const contactForm = document.getElementById('contactForm');
 
         contactForm.addEventListener('submit', async (e) => {
@@ -628,12 +647,9 @@
             }
 
             try {
-                await addDoc(collection(db, 'messages'), {
-                    name,
-                    email,
-                    subject,
-                    message,
-                    createdAt: serverTimestamp()
+                await apiRequest('/messages', {
+                    method: 'POST',
+                    body: JSON.stringify({ name, email, subject, message }),
                 });
                 alert('Message sent successfully!');
                 contactForm.reset();

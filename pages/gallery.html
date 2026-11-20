@@ -109,6 +109,38 @@
             cursor: pointer;
         }
 
+        /* Navbar Shrink on Scroll */
+        header,
+        header .header-content,
+        header .logo-image img,
+        header .logo-text h1,
+        header .logo-text p,
+        header nav a {
+            transition: all 0.3s ease;
+        }
+
+        header.scrolled {
+            padding: 2px 0;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+        }
+
+        header.scrolled .logo-image img {
+            width: 68px;
+        }
+
+        header.scrolled .logo-text h1 {
+            font-size: 0.9rem;
+        }
+
+        header.scrolled .logo-text p {
+            font-size: 0.78rem;
+        }
+
+        header.scrolled nav a {
+            font-size: 0.98rem;
+            padding: 4px 8px;
+        }
+
         /* Gallery Grid */
         .gallery-grid {
             padding: 60px 0;
@@ -479,23 +511,10 @@
         </div>
     </footer>
 
-    <!-- Firebase Scripts -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
-        import { getFirestore, collection, getDocs, orderBy, query } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyBaQDRdl5mmCsCkL4kf6r_rNrL-m-s6_cg",
-            authDomain: "oluwo-iwo.firebaseapp.com",
-            projectId: "oluwo-iwo",
-            storageBucket: "oluwo-iwo.firebasestorage.app",
-            messagingSenderId: "432608907887",
-            appId: "1:432608907887:web:d51e88237a7097b68fb39a",
-            measurementId: "G-D364X8Z8Q2"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+    <!-- MongoDB Backend API Scripts -->
+    <script src="../api-config.js"></script>
+    <script>
+        const { apiRequest } = window.OluwoAPI;
 
         // Global variables
         let allGalleryImages = [];
@@ -513,19 +532,15 @@
             const emptyState = document.getElementById('emptyState');
 
             try {
-                const q = query(collection(db, 'gallery'), orderBy('createdAt', 'desc'));
-                const querySnapshot = await getDocs(q);
+                const res = await apiRequest('/gallery');
+                const items = (res && res.items) || [];
 
-                allGalleryImages = [];
-                querySnapshot.forEach((doc) => {
-                    const data = doc.data();
-                    allGalleryImages.push({
-                        id: doc.id,
-                        src: data.src,
-                        title: data.title,
-                        date: data.date
-                    });
-                });
+                allGalleryImages = items.map((data) => ({
+                    id: data.id,
+                    src: data.src,
+                    title: data.title || '',
+                    date: data.date || ''
+                }));
 
                 if (allGalleryImages.length === 0) {
                     loading.style.display = 'none';
@@ -550,7 +565,7 @@
                 galleryItem.className = 'gallery-item';
                 galleryItem.innerHTML = `
                     <div class="gallery-image">
-                        <img src="${image.src}" alt="${image.title}" loading="lazy">
+                        <img src="${image.src}" alt="${image.title || 'Gallery Image'}" loading="lazy">
                         <div class="gallery-overlay">
                             <div class="view-icon" onclick="openModal(${index})">
                                 <i class="fas fa-eye"></i>
@@ -575,6 +590,7 @@
         function openModal(index) {
             currentIndex = index;
             const image = allGalleryImages[index];
+            if (!image) return;
             document.getElementById('modalImg').src = image.src;
             document.getElementById('galleryModal').style.display = 'block';
             document.body.style.overflow = 'hidden';
@@ -586,6 +602,7 @@
         }
 
         function changeSlide(direction) {
+            if (!allGalleryImages.length) return;
             currentIndex = (currentIndex + direction + allGalleryImages.length) % allGalleryImages.length;
             const image = allGalleryImages[currentIndex];
             document.getElementById('modalImg').src = image.src;

@@ -119,6 +119,38 @@
             cursor: pointer;
         }
 
+        /* Navbar Shrink on Scroll */
+        header,
+        header .header-content,
+        header .logo-image img,
+        header .logo-text h1,
+        header .logo-text p,
+        header nav a {
+            transition: all 0.3s ease;
+        }
+
+        header.scrolled {
+            padding: 2px 0;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+        }
+
+        header.scrolled .logo-image img {
+            width: 68px;
+        }
+
+        header.scrolled .logo-text h1 {
+            font-size: 0.95rem;
+        }
+
+        header.scrolled .logo-text p {
+            font-size: 0.78rem;
+        }
+
+        header.scrolled nav a {
+            font-size: 0.98rem;
+            padding: 4px 8px;
+        }
+
         /* Activities Hero */
         .activities-hero {
             background: linear-gradient(135deg, var(--red), var(--dark-red));
@@ -595,7 +627,7 @@
                         <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
                         <li><a href="news.html"><i class="fas fa-newspaper"></i> News</a></li>
                         <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
-                        <li><a href="../admin-gallery.html"><i class="fas fa-user-shield"></i> Admin</a></li>
+                        <li><a href="../admin.html"><i class="fas fa-user-shield"></i> Admin</a></li>
                     </ul>
                     <button class="mobile-menu-btn" id="mobile-menu">
                         <i class="fas fa-bars"></i>
@@ -694,23 +726,10 @@
         </div>
     </footer>
 
-    <!-- Firebase Scripts -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
-        import { getFirestore, collection, getDocs, orderBy, query, where } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-firestore.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyBaQDRdl5mmCsCkL4kf6r_rNrL-m-s6_cg",
-            authDomain: "oluwo-iwo.firebaseapp.com",
-            projectId: "oluwo-iwo",
-            storageBucket: "oluwo-iwo.firebasestorage.app",
-            messagingSenderId: "432608907887",
-            appId: "1:432608907887:web:d51e88237a7097b68fb39a",
-            measurementId: "G-D364X8Z8Q2"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
+    <!-- MongoDB Backend API Scripts -->
+    <script src="../api-config.js"></script>
+    <script>
+        const { apiRequest } = window.OluwoAPI;
 
         // Global variables
         let allActivities = [];
@@ -729,22 +748,18 @@
             const emptyState = document.getElementById('emptyState');
 
             try {
-                const q = query(collection(db, 'activities'), orderBy('createdAt', 'desc'));
-                const querySnapshot = await getDocs(q);
+                const res = await apiRequest('/activities');
+                const items = (res && res.items) || [];
 
-                allActivities = [];
-                querySnapshot.forEach((doc) => {
-                    const data = doc.data();
-                    allActivities.push({
-                        id: doc.id,
-                        title: data.title,
-                        status: data.status,
-                        date: data.date,
-                        desc: data.desc,
-                        image: data.media,
-                        createdAt: data.createdAt
-                    });
-                });
+                allActivities = items.map((data) => ({
+                    id: data.id,
+                    title: data.title || '',
+                    status: data.status || 'upcoming',
+                    date: data.date || '',
+                    desc: data.desc || '',
+                    image: data.media || data.image || '',
+                    createdAt: data.createdAt
+                }));
 
                 if (allActivities.length === 0) {
                     loading.style.display = 'none';
@@ -766,6 +781,7 @@
             activitiesContainer.innerHTML = '';
 
             activities.forEach((activity, index) => {
+                const status = activity.status || 'upcoming';
                 const activityItem = document.createElement('div');
                 activityItem.className = 'activity-item';
                 activityItem.innerHTML = `
@@ -779,8 +795,8 @@
                     </div>
                     <div class="activity-info">
                         <h3 class="activity-title">${activity.title}</h3>
-                        <div class="activity-status status-${activity.status}">
-                            ${activity.status.charAt(0).toUpperCase() + activity.status.slice(1)}
+                        <div class="activity-status status-${status}">
+                            ${status.charAt(0).toUpperCase() + status.slice(1)}
                         </div>
                         <div class="activity-date">
                             <i class="fas fa-calendar"></i> ${activity.date}
@@ -790,7 +806,7 @@
                             <button class="action-btn learn-more-btn" onclick="openModal(${index})">
                                 <i class="fas fa-info-circle"></i> Learn More
                             </button>
-                            <button class="action-btn share-btn" onclick="shareActivity('${activity.title}', '${activity.desc}', '${activity.image}')">
+                            <button class="action-btn share-btn" onclick="shareActivity(${index})">
                                 <i class="fas fa-share"></i> Share
                             </button>
                         </div>
@@ -842,6 +858,7 @@
         function openModal(index) {
             currentIndex = index;
             const activity = filteredActivities[index];
+            if (!activity) return;
             const modalImg = document.getElementById('modalImg');
             modalImg.src = activity.image;
             modalImg.alt = activity.title;
@@ -857,6 +874,7 @@
         }
 
         function changeSlide(direction) {
+            if (!filteredActivities.length) return;
             currentIndex = (currentIndex + direction + filteredActivities.length) % filteredActivities.length;
             const activity = filteredActivities[currentIndex];
             const modalImg = document.getElementById('modalImg');
@@ -866,17 +884,19 @@
             document.getElementById('modalDate').textContent = activity.date;
         }
 
-        function shareActivity(title, desc, image) {
+        function shareActivity(index) {
+            const activity = filteredActivities[index];
+            if (!activity) return;
             const shareUrl = window.location.href;
             if (navigator.share) {
                 navigator.share({
-                    title: title,
-                    text: desc,
+                    title: activity.title,
+                    text: activity.desc,
                     url: shareUrl
                 });
             } else {
                 // Fallback - copy to clipboard
-                navigator.clipboard.writeText(`${title}\n${desc}\nView image: ${image}\n${shareUrl}`).then(() => {
+                navigator.clipboard.writeText(`${activity.title}\n${activity.desc}\n${shareUrl}`).then(() => {
                     alert('Activity details copied to clipboard!');
                 });
             }
