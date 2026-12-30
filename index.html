@@ -177,10 +177,6 @@
                         <i class="fas fa-eye"></i>
                         <span><strong id="homeTotalViewsNum">843K+</strong> Website Views</span>
                     </span>
-                    <a href="pages/news.html" class="btn-outline" style="height: 42px; padding: 0 1.25rem; font-size: 0.82rem;">
-                        <span>All Dispatches</span>
-                        <i class="fas fa-arrow-right arrow-shift"></i>
-                    </a>
                 </div>
             </div>
 
@@ -462,42 +458,17 @@
     <script>
         const { apiRequest, fetchWithCache, resolveMediaUrl, formatDisplayDate, formatCompactViews } = window.OluwoAPI;
 
-        // Pinned Slide 1 — always stays first and is never overwritten or removed
-        const PINNED_FIRST_SLIDE = {
+        // Default fallback slide (only used while loading or if admin deletes all hero slides)
+        const DEFAULT_HERO_SLIDE = {
             src: 'image/telu_2-removebg-preview.png',
             tag: 'Royal Portrait',
             title: 'His Imperial Majesty, Oba Abdulrasheed Adewale Akanbi'
         };
-        const FALLBACK_EXTRA_SLIDES = [
-            {
-                src: 'image/telu 15.jpg',
-                tag: 'Royal Heritage',
-                title: 'Traditional Coronation of the 16th Oluwo of Iwoland'
-            },
-            {
-                src: 'image/telu 28.jpg',
-                tag: 'Community Impact',
-                title: 'Progressive Leadership & Development in Iwoland'
-            }
-        ];
 
-        let dynamicHeroSlide = null;
-        let dynamicGallerySlides = [];
-        let heroSlides = [PINNED_FIRST_SLIDE, ...FALLBACK_EXTRA_SLIDES];
+        // Homepage hero slideshow is driven 100% by Admin -> Hero Images (up to 5 slides)
+        let heroSlides = [DEFAULT_HERO_SLIDE];
         let heroSlideIdx = 0;
         let heroTimer = null;
-
-        function rebuildHeroSlides() {
-            const nextSlides = [PINNED_FIRST_SLIDE];
-            if (dynamicHeroSlide) nextSlides.push(dynamicHeroSlide);
-            if (dynamicGallerySlides.length) {
-                nextSlides.push(...dynamicGallerySlides);
-            } else {
-                nextSlides.push(...FALLBACK_EXTRA_SLIDES);
-            }
-            heroSlides = nextSlides;
-            renderHeroSlide(heroSlideIdx < heroSlides.length ? heroSlideIdx : 0);
-        }
 
         let homeNewsItems = [];
         let homeActivities = [];
@@ -531,9 +502,16 @@
             title.textContent = slide.title;
 
             const dotsContainer = document.getElementById('heroShowcaseDots');
-            dotsContainer.innerHTML = heroSlides
-                .map((_, i) => `<button type="button" class="showcase-dot ${i === heroSlideIdx ? 'active' : ''}" onclick="goToHeroSlide(${i})" aria-label="Slide ${i + 1}"></button>`)
-                .join('');
+            const prevBtn = document.getElementById('heroPrevBtn');
+            const nextBtn = document.getElementById('heroNextBtn');
+            const hasMultiple = heroSlides.length > 1;
+            if (prevBtn) prevBtn.style.display = hasMultiple ? '' : 'none';
+            if (nextBtn) nextBtn.style.display = hasMultiple ? '' : 'none';
+            dotsContainer.innerHTML = hasMultiple
+                ? heroSlides
+                    .map((_, i) => `<button type="button" class="showcase-dot ${i === heroSlideIdx ? 'active' : ''}" onclick="goToHeroSlide(${i})" aria-label="Slide ${i + 1}"></button>`)
+                    .join('')
+                : '';
         }
 
         function goToHeroSlide(index) {
@@ -543,7 +521,9 @@
 
         function restartHeroAutoplay() {
             if (heroTimer) clearInterval(heroTimer);
-            heroTimer = setInterval(() => renderHeroSlide(heroSlideIdx + 1), 5200);
+            if (heroSlides.length > 1) {
+                heroTimer = setInterval(() => renderHeroSlide(heroSlideIdx + 1), 5200);
+            }
         }
 
         document.getElementById('heroPrevBtn').addEventListener('click', () => goToHeroSlide(heroSlideIdx - 1));
@@ -551,8 +531,7 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             renderHeroSlide(0);
-            restartHeroAutoplay();
-            loadHeroImage();
+            loadHeroSlides();
             loadWebsiteViews();
             loadNewsFeed();
             loadActivities();
@@ -576,20 +555,24 @@
             }
         }
 
-        async function loadHeroImage() {
+        async function loadHeroSlides() {
             try {
-                await fetchWithCache('/settings/hero?lite=1', (res) => {
-                    if (res && res.exists && res.data && res.data.url) {
-                        dynamicHeroSlide = {
-                            src: resolveMediaUrl(res.data.url, 'image/telu 15.jpg'),
-                            tag: 'Official Portrait',
-                            title: 'His Imperial Majesty, Oba Abdulrasheed Adewale Akanbi'
-                        };
-                        rebuildHeroSlides();
+                await fetchWithCache('/hero-slides?lite=1', (res) => {
+                    const items = (res && Array.isArray(res.items)) ? res.items : [];
+                    if (items.length > 0) {
+                        heroSlides = items.slice(0, 5).map((item) => ({
+                            src: resolveMediaUrl(item.url, 'image/telu_2-removebg-preview.png'),
+                            tag: item.tag || 'Royal Portrait',
+                            title: item.title || 'His Imperial Majesty, Oba Abdulrasheed Adewale Akanbi'
+                        }));
+                    } else {
+                        heroSlides = [DEFAULT_HERO_SLIDE];
                     }
+                    renderHeroSlide(heroSlideIdx < heroSlides.length ? heroSlideIdx : 0);
+                    restartHeroAutoplay();
                 });
             } catch (error) {
-                console.error('Error loading hero image:', error);
+                console.error('Error loading hero slides:', error);
             }
         }
 
@@ -758,13 +741,6 @@
                         title: item.title || 'Royal Moment',
                         date: item.date || 'Iwo Palace'
                     }));
-
-                    dynamicGallerySlides = homeGalleryImages.slice(0, 2).map((g) => ({
-                        src: g.src,
-                        tag: 'Palace Gallery',
-                        title: g.title || 'Royal Moment from Iwo Kingdom'
-                    }));
-                    rebuildHeroSlides();
 
                     container.innerHTML = '';
                     homeGalleryImages.forEach((img, idx) => {

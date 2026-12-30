@@ -269,7 +269,9 @@
         apiRequest('/analytics/visit', {
           method: 'POST',
           body: JSON.stringify({ timezone }),
-        }).catch(() => {});
+        }).catch(() => {
+          try { sessionStorage.removeItem(key); } catch {}
+        });
       }, 1200);
     } catch {
       // ignore storage errors

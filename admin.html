@@ -231,6 +231,120 @@
             background: rgba(255, 255, 255, 0.22);
             color: #fff;
         }
+        .hero-slot-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.4rem 0.85rem;
+            border-radius: var(--radius-pill);
+            background: var(--brand-primary-soft);
+            color: var(--brand-primary);
+            font-size: 0.78rem;
+            font-weight: 800;
+        }
+        .hero-slot-pill.is-full {
+            background: var(--brand-accent-soft);
+            color: var(--brand-accent-dark);
+        }
+        .hero-slides-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+        @media (min-width: 768px) {
+            .hero-slides-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        .hero-slide-card {
+            border-radius: var(--radius-ui);
+            border: 1px solid var(--border);
+            background: var(--brand-cream);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        .hero-slide-card.removing {
+            opacity: 0;
+            transform: scale(0.96);
+        }
+        .hero-slide-thumb {
+            position: relative;
+            aspect-ratio: 4 / 3;
+            background: var(--brand-ink);
+            overflow: hidden;
+        }
+        .hero-slide-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center 20%;
+        }
+        .hero-slide-order-badge {
+            position: absolute;
+            top: 0.65rem;
+            left: 0.65rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.3rem 0.7rem;
+            border-radius: var(--radius-pill);
+            background: rgba(27, 16, 18, 0.82);
+            color: #fff;
+            font-size: 0.72rem;
+            font-weight: 800;
+            backdrop-filter: blur(8px);
+        }
+        .hero-slide-tag-badge {
+            position: absolute;
+            top: 0.65rem;
+            right: 0.65rem;
+            padding: 0.28rem 0.65rem;
+            border-radius: var(--radius-pill);
+            background: var(--brand-accent);
+            color: var(--brand-ink);
+            font-size: 0.7rem;
+            font-weight: 800;
+        }
+        .hero-slide-body {
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            flex: 1;
+        }
+        .hero-slide-caption {
+            font-family: var(--font-display);
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--brand-ink);
+            line-height: 1.35;
+        }
+        .hero-order-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.3rem;
+            height: 36px;
+            padding: 0 0.7rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-strong);
+            background: var(--brand-white);
+            color: var(--brand-ink);
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .hero-order-btn:hover:not(:disabled) {
+            border-color: var(--brand-primary);
+            color: var(--brand-primary);
+        }
+        .hero-order-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 <body>
@@ -306,7 +420,7 @@
             <div class="admin-tabs-scroll">
                 <div class="segmented-tabs" role="tablist">
                     <button type="button" class="seg-btn tab-btn active" data-tab="visitors"><i class="fas fa-globe-africa"></i> Visitors <span class="tab-count" id="count-visitors">843K+</span></button>
-                    <button type="button" class="seg-btn tab-btn" data-tab="hero">Hero Image</button>
+                    <button type="button" class="seg-btn tab-btn" data-tab="hero">Hero Images <span class="tab-count" id="count-hero">0/5</span></button>
                     <button type="button" class="seg-btn tab-btn" data-tab="news">News Feed <span class="tab-count" id="count-news">0</span></button>
                     <button type="button" class="seg-btn tab-btn" data-tab="activities">Activities <span class="tab-count" id="count-activities">0</span></button>
                     <button type="button" class="seg-btn tab-btn" data-tab="gallery">Gallery <span class="tab-count" id="count-gallery">0</span></button>
@@ -314,27 +428,51 @@
                 </div>
             </div>
 
-            <!-- Hero Tab -->
+            <!-- Hero Tab (Up to 5 Homepage Slideshow Images) -->
             <div id="hero" class="tab-content">
                 <div class="admin-panel-card">
-                    <h3>Update Hero Portrait</h3>
-                    <form id="hero-form">
-                        <div class="form-field">
-                            <label class="dropzone">
-                                <i class="fas fa-cloud-upload-alt"></i>
-                                <strong>Click to select hero portrait image</strong>
-                                <span style="font-size:0.78rem;">JPG, PNG, or WEBP</span>
-                                <input type="file" id="hero-image" accept="image/*" required>
-                            </label>
-                            <div class="preview-box" id="hero-preview-wrap"><img id="hero-preview" alt="Hero Preview"></div>
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:1rem;">
+                        <div>
+                            <h3 style="margin-bottom:0.25rem;">Upload Hero Slideshow Images</h3>
+                            <p style="font-size:0.84rem; color:var(--brand-muted);">Upload up to 5 images for the homepage hero slider. Every slide on the homepage comes directly from this list.</p>
                         </div>
-                        <button type="submit" class="btn-primary" style="height:46px;">Update Hero Image</button>
+                        <span class="hero-slot-pill" id="heroSlotStatus"><i class="fas fa-images"></i> 0 / 5 Used</span>
+                    </div>
+                    <form id="hero-form">
+                        <div class="form-row-2">
+                            <div class="form-field">
+                                <label for="hero-tag" class="royal-label">Slide Badge Label (Optional)</label>
+                                <input type="text" id="hero-tag" class="royal-input" placeholder="e.g., Royal Portrait, Palace Showcase">
+                            </div>
+                            <div class="form-field">
+                                <label for="hero-title" class="royal-label">Slide Caption (Optional)</label>
+                                <input type="text" id="hero-title" class="royal-input" placeholder="His Imperial Majesty, Oba Abdulrasheed Adewale Akanbi">
+                            </div>
+                        </div>
+                        <div class="form-field">
+                            <label class="dropzone" id="hero-dropzone">
+                                <i class="fas fa-cloud-upload-alt"></i>
+                                <strong>Click to select hero image(s) — up to 5 total</strong>
+                                <span style="font-size:0.78rem;" id="hero-dropzone-hint">JPG, PNG, or WEBP (you can select multiple at once)</span>
+                                <input type="file" id="hero-image" accept="image/*" multiple>
+                            </label>
+                            <div id="hero-previews" class="gallery-admin-grid"></div>
+                        </div>
+                        <button type="submit" id="hero-upload-btn" class="btn-primary" style="height:46px;">
+                            <i class="fas fa-upload"></i>
+                            <span>Upload to Hero Slideshow</span>
+                        </button>
                     </form>
                     <div id="hero-message" class="msg-text"></div>
                 </div>
                 <div class="admin-panel-card">
-                    <h3>Current Hero Image</h3>
-                    <div id="hero-item-container"></div>
+                    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem; margin-bottom:1.15rem;">
+                        <div>
+                            <h3 style="margin-bottom:0.2rem;">Active Homepage Hero Slides</h3>
+                            <p style="font-size:0.82rem; color:var(--brand-muted);">Slide #1 appears first on the homepage. Use arrows to reorder, edit captions, or remove slides.</p>
+                        </div>
+                    </div>
+                    <div id="hero-item-container" class="hero-slides-grid"></div>
                 </div>
             </div>
 
@@ -590,11 +728,25 @@
             formatCompactViews
         } = window.OluwoAPI;
 
+        let adminHeroSlides = [];
+        const MAX_HERO_SLIDES = 5;
+        let selectedHeroFiles = [];
         let adminNewsItems = [];
         let adminNewsVisible = 15;
         let adminGalleryItems = [];
         let adminGalleryVisible = 24;
         let adminRecentLocations = [];
+
+        function clearHeroSlidesCache() {
+            try {
+                for (let i = localStorage.length - 1; i >= 0; i--) {
+                    const k = localStorage.key(i);
+                    if (k && k.includes('/hero-slides')) {
+                        localStorage.removeItem(k);
+                    }
+                }
+            } catch {}
+        }
 
         function escapeAttr(str) {
             return String(str ?? '')
@@ -637,7 +789,7 @@
             if (user && user.email) {
                 document.getElementById('adminEmailBadge').innerHTML = `<i class="fas fa-user-check"></i><span>${escapeText(user.email)}</span>`;
             }
-            fetchHeroImage();
+            fetchHeroSlides();
             fetchNewsItems();
             fetchActivities();
             fetchGalleryImages();
@@ -661,6 +813,12 @@
             try {
                 if (type === 'settings' && id === 'hero') {
                     await apiRequest('/settings/hero', { method: 'DELETE' });
+                } else if (type === 'hero-slides') {
+                    await apiRequest(`/hero-slides/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                    clearHeroSlidesCache();
+                    hideConfirmationDialog();
+                    await fetchHeroSlides();
+                    return;
                 } else {
                     await apiRequest(`/${type}/${encodeURIComponent(id)}`, { method: 'DELETE' });
                 }
@@ -762,66 +920,273 @@
             });
         }
 
-        bindPreview(document.getElementById('hero-image'), document.getElementById('hero-preview-wrap'), true);
         bindPreview(document.getElementById('news-image'), document.getElementById('news-preview'));
         bindPreview(document.getElementById('activity-image'), document.getElementById('activity-preview'));
 
-        // Hero Form
+        // Hero Slideshow Upload & Management (Up to 5 Images)
+        const heroFileInput = document.getElementById('hero-image');
+        const heroPreviewsEl = document.getElementById('hero-previews');
+
+        function updateHeroSlotUI() {
+            const count = adminHeroSlides.length;
+            const remaining = Math.max(0, MAX_HERO_SLIDES - count);
+            const countBadge = document.getElementById('count-hero');
+            const slotPill = document.getElementById('heroSlotStatus');
+            const uploadBtn = document.getElementById('hero-upload-btn');
+            const hint = document.getElementById('hero-dropzone-hint');
+
+            if (countBadge) countBadge.textContent = `${count}/${MAX_HERO_SLIDES}`;
+            if (slotPill) {
+                slotPill.classList.toggle('is-full', remaining === 0);
+                slotPill.innerHTML = remaining === 0
+                    ? `<i class="fas fa-check-circle"></i> ${count} / ${MAX_HERO_SLIDES} Full — Delete one to add more`
+                    : `<i class="fas fa-images"></i> ${count} / ${MAX_HERO_SLIDES} Used · ${remaining} slot${remaining === 1 ? '' : 's'} left`;
+            }
+            if (hint) {
+                hint.textContent = remaining === 0
+                    ? 'Maximum 5 hero slides reached. Delete a slide below to upload a replacement.'
+                    : `JPG, PNG, or WEBP (you can add up to ${remaining} more image${remaining === 1 ? '' : 's'})`;
+            }
+            if (uploadBtn) {
+                uploadBtn.disabled = remaining === 0;
+            }
+        }
+
+        function renderSelectedHeroPreviews() {
+            heroPreviewsEl.innerHTML = '';
+            selectedHeroFiles.forEach((file, idx) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const thumb = document.createElement('div');
+                    thumb.className = 'gallery-thumb';
+                    thumb.innerHTML = `
+                        <img src="${ev.target.result}" alt="Selected Hero Slide">
+                        <button type="button" class="thumb-remove" aria-label="Remove selected image">&times;</button>
+                    `;
+                    thumb.querySelector('.thumb-remove').addEventListener('click', () => {
+                        selectedHeroFiles.splice(idx, 1);
+                        renderSelectedHeroPreviews();
+                    });
+                    heroPreviewsEl.appendChild(thumb);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        heroFileInput.addEventListener('change', (e) => {
+            const msg = document.getElementById('hero-message');
+            const remaining = Math.max(0, MAX_HERO_SLIDES - adminHeroSlides.length);
+            const picked = Array.from(e.target.files || []);
+            if (remaining === 0) {
+                msg.textContent = 'Maximum 5 hero images reached. Delete an existing slide below first.';
+                msg.style.color = '#dc2626';
+                heroFileInput.value = '';
+                return;
+            }
+            if (picked.length > remaining) {
+                msg.textContent = `Only ${remaining} slot${remaining === 1 ? '' : 's'} remaining — selected the first ${remaining} image${remaining === 1 ? '' : 's'}.`;
+                msg.style.color = '#b45309';
+                selectedHeroFiles = picked.slice(0, remaining);
+            } else {
+                msg.textContent = '';
+                selectedHeroFiles = picked;
+            }
+            renderSelectedHeroPreviews();
+        });
+
         document.getElementById('hero-form').addEventListener('submit', async (e) => {
             e.preventDefault();
-            const file = document.getElementById('hero-image').files[0];
-            if (!file) return;
             const msg = document.getElementById('hero-message');
-            const btn = e.target.querySelector('button[type="submit"]');
-            const orig = btn.textContent;
+            const remaining = Math.max(0, MAX_HERO_SLIDES - adminHeroSlides.length);
+
+            if (remaining === 0) {
+                msg.textContent = 'Maximum 5 hero images reached. Delete a slide below to upload a new one.';
+                msg.style.color = '#dc2626';
+                return;
+            }
+            if (selectedHeroFiles.length === 0) {
+                msg.textContent = 'Please select at least one image to upload.';
+                msg.style.color = '#dc2626';
+                return;
+            }
+
+            const btn = document.getElementById('hero-upload-btn');
+            const origHtml = btn.innerHTML;
             btn.disabled = true;
-            btn.textContent = 'Uploading...';
+            btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i><span>Uploading ${selectedHeroFiles.length} image${selectedHeroFiles.length === 1 ? '' : 's'}...</span>`;
             msg.textContent = '';
 
             try {
-                const base64 = await fileToBase64(file);
-                await apiRequest('/settings/hero', {
-                    method: 'PUT',
-                    body: JSON.stringify({ url: base64, fileName: file.name, fileSize: file.size }),
+                const tag = document.getElementById('hero-tag').value.trim() || 'Royal Showcase';
+                const title = document.getElementById('hero-title').value.trim() || 'His Imperial Majesty, Oba Abdulrasheed Adewale Akanbi';
+
+                const itemsPayload = [];
+                for (const file of selectedHeroFiles.slice(0, remaining)) {
+                    const base64 = await compressImageFile(file, 1400, 0.84);
+                    itemsPayload.push({
+                        url: base64,
+                        tag,
+                        title,
+                        fileName: file.name,
+                        fileSize: file.size,
+                    });
+                }
+
+                await apiRequest('/hero-slides', {
+                    method: 'POST',
+                    body: JSON.stringify({ items: itemsPayload }),
                 });
-                msg.textContent = 'Hero image updated successfully!';
+
+                clearHeroSlidesCache();
+                msg.textContent = `${itemsPayload.length} hero image${itemsPayload.length === 1 ? '' : 's'} added to the homepage slideshow!`;
                 msg.style.color = '#15803d';
                 e.target.reset();
-                document.getElementById('hero-preview-wrap').style.display = 'none';
-                fetchHeroImage();
+                selectedHeroFiles = [];
+                heroPreviewsEl.innerHTML = '';
+                await fetchHeroSlides();
             } catch (err) {
                 msg.textContent = `Error: ${err.message}`;
                 msg.style.color = '#dc2626';
             } finally {
-                btn.disabled = false;
-                btn.textContent = orig;
+                btn.innerHTML = origHtml;
+                updateHeroSlotUI();
             }
         });
 
-        async function fetchHeroImage() {
+        async function moveHeroSlide(index, delta) {
+            const targetIdx = index + delta;
+            if (targetIdx < 0 || targetIdx >= adminHeroSlides.length) return;
+            const reordered = [...adminHeroSlides];
+            const [moved] = reordered.splice(index, 1);
+            reordered.splice(targetIdx, 0, moved);
+            try {
+                await apiRequest('/hero-slides/reorder', {
+                    method: 'PUT',
+                    body: JSON.stringify({ ids: reordered.map((s) => s.id) }),
+                });
+                clearHeroSlidesCache();
+                adminHeroSlides = reordered;
+                renderHeroSlidesList();
+            } catch (err) {
+                alert(`Could not reorder slide: ${err.message}`);
+            }
+        }
+
+        function renderHeroSlidesList() {
             const container = document.getElementById('hero-item-container');
             container.innerHTML = '';
-            try {
-                const res = await apiRequest('/settings/hero?lite=1');
-                if (res && res.exists && res.data && res.data.url) {
-                    const div = document.createElement('div');
-                    div.className = 'item-card';
-                    div.dataset.id = 'hero';
-                    div.innerHTML = `
-                        <img src="${resolveMediaUrl(res.data.url)}" alt="Current Hero" style="max-width:340px; border-radius:14px; border:1px solid var(--border);" decoding="async">
-                        <div class="item-actions">
-                            <button type="button" class="btn-danger delete-item-btn"><i class="fas fa-trash"></i> Delete Hero Image</button>
+            updateHeroSlotUI();
+
+            if (adminHeroSlides.length === 0) {
+                container.innerHTML = '<p style="color:var(--brand-muted); font-size:0.88rem; grid-column:1/-1;">No hero slideshow images uploaded yet. Upload up to 5 images above to populate the homepage hero slider.</p>';
+                return;
+            }
+
+            adminHeroSlides.forEach((slide, idx) => {
+                const card = document.createElement('div');
+                card.className = 'hero-slide-card';
+                card.dataset.id = slide.id;
+                const imgSrc = resolveMediaUrl(slide.url, 'image/telu_2-removebg-preview.png');
+                card.innerHTML = `
+                    <div class="hero-slide-thumb">
+                        <img src="${escapeAttr(imgSrc)}" alt="${escapeAttr(slide.title)}" loading="lazy" decoding="async">
+                        <span class="hero-slide-order-badge"><i class="fas fa-layer-group"></i> Slide #${idx + 1}</span>
+                        <span class="hero-slide-tag-badge">${escapeText(slide.tag || 'Royal Portrait')}</span>
+                    </div>
+                    <div class="hero-slide-body">
+                        <div class="hero-slide-caption">${escapeText(slide.title || 'His Imperial Majesty, Oba Abdulrasheed Adewale Akanbi')}</div>
+                        <div class="item-actions" style="margin-top:auto;">
+                            <button type="button" class="hero-order-btn move-up-btn" ${idx === 0 ? 'disabled' : ''} title="Move earlier">
+                                <i class="fas fa-arrow-up"></i> Earlier
+                            </button>
+                            <button type="button" class="hero-order-btn move-down-btn" ${idx === adminHeroSlides.length - 1 ? 'disabled' : ''} title="Move later">
+                                <i class="fas fa-arrow-down"></i> Later
+                            </button>
+                            <button type="button" class="btn-secondary edit-hero-btn" style="height:36px; padding:0 0.85rem; font-size:0.76rem;">
+                                <i class="fas fa-edit"></i> Edit
+                            </button>
+                            <button type="button" class="btn-danger delete-hero-btn" style="height:36px; padding:0 0.85rem; font-size:0.76rem;">
+                                <i class="fas fa-trash"></i> Delete
+                            </button>
                         </div>
-                    `;
-                    div.querySelector('.delete-item-btn').addEventListener('click', () => {
-                        showConfirmationDialog({ type: 'settings', id: 'hero' });
-                    });
-                    container.appendChild(div);
-                } else {
-                    container.innerHTML = '<p style="color:var(--brand-muted); font-size:0.88rem;">No custom hero portrait uploaded yet.</p>';
-                }
+                        <div class="edit-hero-form-wrap" style="display:none; margin-top:0.75rem; padding-top:0.75rem; border-top:1px solid var(--border);">
+                            <form class="edit-hero-form">
+                                <div class="form-field">
+                                    <label class="royal-label">Badge Label</label>
+                                    <input type="text" class="royal-input edit-hero-tag" value="${escapeAttr(slide.tag || 'Royal Portrait')}" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="royal-label">Caption</label>
+                                    <input type="text" class="royal-input edit-hero-title" value="${escapeAttr(slide.title || '')}" required>
+                                </div>
+                                <div class="form-field">
+                                    <label class="royal-label">Replace Image (Optional)</label>
+                                    <input type="file" class="royal-input edit-hero-file" accept="image/*">
+                                </div>
+                                <div class="item-actions">
+                                    <button type="submit" class="btn-primary" style="height:38px; padding:0 1rem; font-size:0.78rem;">Save</button>
+                                    <button type="button" class="btn-secondary cancel-hero-edit" style="height:38px; padding:0 0.9rem; font-size:0.78rem;">Cancel</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                `;
+
+                card.querySelector('.move-up-btn').addEventListener('click', () => moveHeroSlide(idx, -1));
+                card.querySelector('.move-down-btn').addEventListener('click', () => moveHeroSlide(idx, 1));
+                card.querySelector('.delete-hero-btn').addEventListener('click', () => {
+                    showConfirmationDialog({ type: 'hero-slides', id: slide.id });
+                });
+
+                const editWrap = card.querySelector('.edit-hero-form-wrap');
+                card.querySelector('.edit-hero-btn').addEventListener('click', () => {
+                    editWrap.style.display = editWrap.style.display === 'none' ? 'block' : 'none';
+                });
+                card.querySelector('.cancel-hero-edit').addEventListener('click', () => {
+                    editWrap.style.display = 'none';
+                });
+                card.querySelector('.edit-hero-form').addEventListener('submit', async (ev) => {
+                    ev.preventDefault();
+                    const saveBtn = ev.target.querySelector('button[type="submit"]');
+                    saveBtn.disabled = true;
+                    saveBtn.textContent = 'Saving...';
+                    try {
+                        const payload = {
+                            tag: card.querySelector('.edit-hero-tag').value.trim(),
+                            title: card.querySelector('.edit-hero-title').value.trim(),
+                        };
+                        const file = card.querySelector('.edit-hero-file').files[0];
+                        if (file) {
+                            payload.url = await compressImageFile(file, 1400, 0.84);
+                            payload.fileName = file.name;
+                            payload.fileSize = file.size;
+                        }
+                        await apiRequest(`/hero-slides/${encodeURIComponent(slide.id)}`, {
+                            method: 'PUT',
+                            body: JSON.stringify(payload),
+                        });
+                        clearHeroSlidesCache();
+                        await fetchHeroSlides();
+                    } catch (err) {
+                        alert(`Error updating slide: ${err.message}`);
+                        saveBtn.disabled = false;
+                        saveBtn.textContent = 'Save';
+                    }
+                });
+
+                container.appendChild(card);
+            });
+        }
+
+        async function fetchHeroSlides() {
+            const container = document.getElementById('hero-item-container');
+            try {
+                const res = await apiRequest('/hero-slides?lite=1');
+                adminHeroSlides = (res && res.items) || [];
+                renderHeroSlidesList();
             } catch (err) {
-                console.error('Error fetching hero:', err);
+                console.error('Error fetching hero slides:', err);
+                container.innerHTML = '<p style="color:#dc2626; font-size:0.88rem;">Could not load hero slideshow images.</p>';
             }
         }
 
@@ -1294,14 +1659,16 @@
             }
 
             recentEl.innerHTML = filtered.map((loc) => {
-                const place = [loc.city, loc.region].filter(Boolean).join(', ');
+                const cityClean = loc.city && loc.city !== loc.country ? loc.city : '';
+                const regionClean = loc.region && loc.region !== cityClean && loc.region !== loc.country ? loc.region : '';
+                const place = [cityClean, regionClean].filter(Boolean).join(', ');
                 return `
                     <div class="location-item">
                         <div class="location-item-left">
                             <div class="location-pin"><i class="fas fa-map-marker-alt"></i></div>
                             <div style="min-width:0;">
                                 <div class="location-city">${escapeText(place || loc.country)}</div>
-                                <div class="location-country">${escapeText(loc.country)}</div>
+                                <div class="location-country">${escapeText(place ? loc.country : (loc.code || 'Visitor'))}</div>
                             </div>
                         </div>
                         <span class="location-time">${escapeText(formatRelativeTime(loc.visitedAt))}</span>
