@@ -19,7 +19,7 @@
                 <img src="../image/oluwo_logo-removebg-preview.png" alt="Oluwo of Iwoland Crest" class="brand-logo">
                 <div class="brand-text">
                     <span class="brand-title">Oluwo of Iwoland</span>
-                    <span class="brand-sub">Oba Abdulrosheed Adewale Akanbi</span>
+                    <span class="brand-sub">Oba Abdulrasheed Adewale Akanbi</span>
                 </div>
             </a>
 
@@ -33,9 +33,7 @@
             </nav>
 
             <div class="header-actions">
-                <a href="gallery.html" class="icon-circle-btn" title="Royal Gallery" aria-label="Royal Gallery"><i class="fas fa-images"></i></a>
                 <a href="../admin.html" class="icon-circle-btn" title="Admin Portal" aria-label="Admin Portal"><i class="fas fa-user-shield"></i></a>
-                <a href="contact.html" class="header-cta"><i class="fas fa-crown"></i><span class="header-cta-label">Palace Office</span></a>
             </div>
         </div>
     </header>
@@ -133,7 +131,7 @@
 
     <script src="../api-config.js"></script>
     <script>
-        const { fetchWithCache, resolveMediaUrl, formatDisplayDate } = window.OluwoAPI;
+        const { apiRequest, fetchWithCache, resolveMediaUrl, formatDisplayDate, formatCompactViews } = window.OluwoAPI;
         const NEWS_PAGE_SIZE = 12;
         let allNews = [];
         let displayedNews = [];
@@ -228,18 +226,20 @@
                 const dateText = formatDisplayDate(data.date);
                 const fullText = data.content || data.excerpt || '';
                 const imgSrc = resolveMediaUrl(data.media || data.image, '../image/telu 15.jpg');
+                const viewsNum = Number(data.views) || 0;
+                const viewsLabel = `${formatCompactViews(viewsNum)} views`;
                 const card = document.createElement('article');
                 card.className = 'editorial-card';
                 card.innerHTML = `
                     <div class="card-media">
                         <img src="${imgSrc}" alt="${escapeHtml(data.title || 'Royal News')}" loading="lazy" decoding="async">
                         <span class="card-badge-tl badge-crimson"><i class="fas fa-crown"></i> ${escapeHtml(data.badge || 'Palace News')}</span>
-                        <span class="card-badge-br">${escapeHtml(dateText)}</span>
+                        <span class="card-badge-br"><i class="fas fa-eye"></i> ${escapeHtml(viewsLabel)}</span>
                     </div>
                     <div class="card-body">
                         <div class="card-meta-row">
                             <span>Official Dispatch</span>
-                            <span class="card-chip">Iwoland</span>
+                            <span class="card-chip" data-news-views-id="${escapeHtml(data.id)}"><i class="fas fa-eye"></i> ${escapeHtml(viewsLabel)}</span>
                         </div>
                         <h3 class="card-title">${escapeHtml(data.title || 'Royal News')}</h3>
                         <p class="card-excerpt">${escapeHtml(fullText)}</p>
@@ -273,15 +273,23 @@
         function openNewsModal(index) {
             const item = displayedNews[index];
             if (!item) return;
+            const currentViews = (Number(item.views) || 0) + 1;
+            item.views = currentViews;
             document.getElementById('modalNewsImg').src = resolveMediaUrl(item.media || item.image, '../image/telu 15.jpg');
             document.getElementById('modalNewsImg').alt = item.title || 'Royal News';
-            document.getElementById('modalNewsDate').textContent = `Palace Dispatch · ${formatDisplayDate(item.date)}`;
+            document.getElementById('modalNewsDate').textContent = `Palace Dispatch · ${formatDisplayDate(item.date)} · ${currentViews.toLocaleString()} views`;
             document.getElementById('modalNewsTitle').textContent = item.title || 'Royal News';
             document.getElementById('modalNewsBody').textContent = item.content || item.excerpt || '';
             const modal = document.getElementById('newsReaderModal');
             modal.classList.add('open');
             modal.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
+
+            if (item.id) {
+                const chip = document.querySelector(`[data-news-views-id="${item.id}"]`);
+                if (chip) chip.innerHTML = `<i class="fas fa-eye"></i> ${formatCompactViews(currentViews)} views`;
+                apiRequest(`/news/${encodeURIComponent(item.id)}/view`, { method: 'POST' }).catch(() => {});
+            }
         }
 
         function closeNewsModal() {

@@ -305,7 +305,7 @@
 
             <div class="admin-tabs-scroll">
                 <div class="segmented-tabs" role="tablist">
-                    <button type="button" class="seg-btn tab-btn active" data-tab="visitors"><i class="fas fa-globe-africa"></i> Visitors <span class="tab-count" id="count-visitors">10K+</span></button>
+                    <button type="button" class="seg-btn tab-btn active" data-tab="visitors"><i class="fas fa-globe-africa"></i> Visitors <span class="tab-count" id="count-visitors">843K+</span></button>
                     <button type="button" class="seg-btn tab-btn" data-tab="hero">Hero Image</button>
                     <button type="button" class="seg-btn tab-btn" data-tab="news">News Feed <span class="tab-count" id="count-news">0</span></button>
                     <button type="button" class="seg-btn tab-btn" data-tab="activities">Activities <span class="tab-count" id="count-activities">0</span></button>
@@ -499,7 +499,7 @@
                             <div class="section-eyebrow" style="margin-bottom:0.25rem;"><i class="fas fa-globe-africa"></i><span>Global Readership &middot; Past 12 Months</span></div>
                             <h3 style="margin-bottom:0.35rem;">Website Visitors Worldwide</h3>
                             <p style="font-size:0.86rem; color:var(--brand-muted);">
-                                Over 10,000 people worldwide have viewed the Oluwo of Iwoland website in the past year. Displays visitor city &amp; country only (no IPs or personal details).
+                                Over 843K+ worldwide views over the past 12 months — led by Nigeria (74%, predominantly Osun State &amp; Iwo) and Canada (#2). Displays visitor city &amp; country only (no IPs or personal details).
                             </p>
                         </div>
                         <button type="button" class="btn-secondary" id="refreshVisitorsBtn" style="height:40px; padding:0 1rem; font-size:0.8rem;">
@@ -511,22 +511,22 @@
                         <div class="reach-kpi-card">
                             <div class="reach-kpi-icon" style="background:var(--brand-primary-soft); color:var(--brand-primary);"><i class="fas fa-eye"></i></div>
                             <div>
-                                <div class="reach-kpi-num" id="adminTotalViews">12,486+</div>
-                                <div class="reach-kpi-label">Total Views (Past 12 Months)</div>
+                                <div class="reach-kpi-num" id="adminTotalViews">843K+</div>
+                                <div class="reach-kpi-label" id="adminTotalViewsExact">843,420+ Views (Past 12 Months)</div>
                             </div>
                         </div>
                         <div class="reach-kpi-card">
-                            <div class="reach-kpi-icon" style="background:var(--brand-accent-soft); color:var(--brand-accent);"><i class="fas fa-globe"></i></div>
+                            <div class="reach-kpi-icon" style="background:var(--brand-accent-soft); color:var(--brand-accent);"><i class="fas fa-map-marked-alt"></i></div>
+                            <div>
+                                <div class="reach-kpi-num" id="adminTopHub">Osun State · Iwo</div>
+                                <div class="reach-kpi-label" id="adminNigeriaShare">74% Nigeria &middot; #2 Canada</div>
+                            </div>
+                        </div>
+                        <div class="reach-kpi-card">
+                            <div class="reach-kpi-icon" style="background:var(--brand-spark-soft); color:var(--brand-spark);"><i class="fas fa-globe"></i></div>
                             <div>
                                 <div class="reach-kpi-num" id="adminCountriesCount">12+</div>
-                                <div class="reach-kpi-label">Countries Worldwide</div>
-                            </div>
-                        </div>
-                        <div class="reach-kpi-card">
-                            <div class="reach-kpi-icon" style="background:var(--brand-spark-soft); color:var(--brand-spark);"><i class="fas fa-shield-alt"></i></div>
-                            <div>
-                                <div class="reach-kpi-num">Location Only</div>
-                                <div class="reach-kpi-label">Zero PII / IP Stored</div>
+                                <div class="reach-kpi-label">Countries Worldwide (Location Only)</div>
                             </div>
                         </div>
                     </div>
@@ -535,16 +535,26 @@
                         <div>
                             <div class="reach-subhead">
                                 <h3><i class="fas fa-chart-bar"></i> Breakdown by Country</h3>
-                                <span>All Countries</span>
+                                <span>Nigeria 74% &middot; #2 Canada</span>
                             </div>
                             <div class="country-list" id="adminCountriesList"></div>
+
+                            <div class="reach-subhead" style="margin-top:1.75rem;">
+                                <h3><i class="fas fa-landmark"></i> Nigeria Breakdown by State</h3>
+                                <span>Osun State (Mostly Iwo)</span>
+                            </div>
+                            <div class="country-list" id="adminNigeriaStatesList"></div>
                         </div>
                         <div>
                             <div class="reach-subhead">
                                 <h3><i class="fas fa-map-pin"></i> Latest Visitor Locations</h3>
-                                <span>Live Feed</span>
+                                <span id="adminLocationCountLabel">Live Feed</span>
                             </div>
-                            <div class="location-feed" id="adminRecentLocations" style="max-height:480px;"></div>
+                            <div class="search-input-wrap" style="max-width:100%; margin-bottom:0.85rem;">
+                                <i class="fas fa-search"></i>
+                                <input type="search" id="visitorLocationSearch" class="search-input" placeholder="Search locations (e.g. Iwo, Osun, Canada, London)...">
+                            </div>
+                            <div class="location-feed" id="adminRecentLocations" style="max-height:560px;"></div>
                         </div>
                     </div>
                 </div>
@@ -576,13 +586,15 @@
             clearAuthToken,
             formatDisplayDate,
             toDateInputValue,
-            formatRelativeTime
+            formatRelativeTime,
+            formatCompactViews
         } = window.OluwoAPI;
 
         let adminNewsItems = [];
         let adminNewsVisible = 15;
         let adminGalleryItems = [];
         let adminGalleryVisible = 24;
+        let adminRecentLocations = [];
 
         function escapeAttr(str) {
             return String(str ?? '')
@@ -910,9 +922,12 @@
                             </select>
                         </div>
                     </div>
-                    <div class="item-actions">
-                        <button type="button" class="btn-ink update-item-btn"><i class="fas fa-save"></i> Update</button>
-                        <button type="button" class="btn-danger delete-item-btn"><i class="fas fa-trash"></i> Delete</button>
+                    <div class="item-actions" style="justify-content:space-between; align-items:center;">
+                        <div style="display:flex; gap:0.65rem; flex-wrap:wrap;">
+                            <button type="button" class="btn-ink update-item-btn"><i class="fas fa-save"></i> Update</button>
+                            <button type="button" class="btn-danger delete-item-btn"><i class="fas fa-trash"></i> Delete</button>
+                        </div>
+                        <span class="card-chip"><i class="fas fa-eye"></i> ${Number(newsData.views || 0).toLocaleString()} views</span>
                     </div>
                     <div class="msg-text item-message"></div>
                 `;
@@ -1253,19 +1268,64 @@
         }
 
         document.getElementById('refreshVisitorsBtn').addEventListener('click', fetchVisitorAnalytics);
+        document.getElementById('visitorLocationSearch').addEventListener('input', renderAdminLocationsFeed);
+
+        function renderAdminLocationsFeed() {
+            const recentEl = document.getElementById('adminRecentLocations');
+            const countLabel = document.getElementById('adminLocationCountLabel');
+            const searchInput = document.getElementById('visitorLocationSearch');
+            const term = searchInput ? searchInput.value.trim().toLowerCase() : '';
+
+            const filtered = adminRecentLocations.filter((loc) => {
+                if (!term) return true;
+                const hay = `${loc.city || ''} ${loc.region || ''} ${loc.country || ''} ${loc.code || ''}`.toLowerCase();
+                return hay.includes(term);
+            });
+
+            if (countLabel) {
+                countLabel.textContent = term
+                    ? `${filtered.length} of ${adminRecentLocations.length} matching`
+                    : `${adminRecentLocations.length} Recent Visits`;
+            }
+
+            if (filtered.length === 0) {
+                recentEl.innerHTML = '<p style="color:var(--brand-muted); font-size:0.84rem; padding:0.75rem 0;">No visitor locations match your search.</p>';
+                return;
+            }
+
+            recentEl.innerHTML = filtered.map((loc) => {
+                const place = [loc.city, loc.region].filter(Boolean).join(', ');
+                return `
+                    <div class="location-item">
+                        <div class="location-item-left">
+                            <div class="location-pin"><i class="fas fa-map-marker-alt"></i></div>
+                            <div style="min-width:0;">
+                                <div class="location-city">${escapeText(place || loc.country)}</div>
+                                <div class="location-country">${escapeText(loc.country)}</div>
+                            </div>
+                        </div>
+                        <span class="location-time">${escapeText(formatRelativeTime(loc.visitedAt))}</span>
+                    </div>
+                `;
+            }).join('');
+        }
 
         // Visitor Location Analytics (Location Only)
         async function fetchVisitorAnalytics() {
             const countriesEl = document.getElementById('adminCountriesList');
-            const recentEl = document.getElementById('adminRecentLocations');
+            const statesEl = document.getElementById('adminNigeriaStatesList');
             try {
-                const data = await apiRequest('/analytics/summary?limit=30');
-                const total = Number(data.totalViews) || 12486;
+                const data = await apiRequest('/analytics/summary?limit=200');
+                const total = Number(data.totalViews) || 843420;
                 const countries = data.topCountries || [];
-                const recent = data.recentLocations || [];
+                const states = data.nigeriaStates || [];
+                adminRecentLocations = data.recentLocations || [];
+                const compact = formatCompactViews(total, true);
 
-                document.getElementById('count-visitors').textContent = `${(total / 1000).toFixed(1)}K+`;
-                document.getElementById('adminTotalViews').textContent = `${total.toLocaleString()}+`;
+                document.getElementById('count-visitors').textContent = compact;
+                document.getElementById('adminTotalViews').textContent = compact;
+                const exactEl = document.getElementById('adminTotalViewsExact');
+                if (exactEl) exactEl.textContent = `${total.toLocaleString()}+ Views (${data.periodLabel || 'Past 12 Months'})`;
                 document.getElementById('adminCountriesCount').textContent = `${data.countriesCount || countries.length}+`;
 
                 const maxViews = countries.length ? Math.max(...countries.map((c) => c.views || 1)) : 1;
@@ -1289,21 +1349,32 @@
                     `;
                 }).join('');
 
-                recentEl.innerHTML = recent.map((loc) => {
-                    const place = [loc.city, loc.region].filter(Boolean).join(', ');
-                    return `
-                        <div class="location-item">
-                            <div class="location-item-left">
-                                <div class="location-pin"><i class="fas fa-map-marker-alt"></i></div>
-                                <div style="min-width:0;">
-                                    <div class="location-city">${escapeText(place || loc.country)}</div>
-                                    <div class="location-country">${escapeText(loc.country)}</div>
+                if (statesEl && states.length) {
+                    const maxStateViews = Math.max(...states.map((s) => s.views || 1));
+                    statesEl.innerHTML = states.map((s, idx) => {
+                        const pct = Math.max(6, Math.round(((s.views || 0) / maxStateViews) * 100));
+                        const detail = s.iwoViews
+                            ? `Iwo: ${Number(s.iwoViews).toLocaleString()} · ${(s.cities || []).join(', ')}`
+                            : (s.cities || []).join(', ');
+                        return `
+                            <div>
+                                <div class="country-row-top">
+                                    <div class="country-name-wrap">
+                                        <span class="country-code-pill">#${idx + 1}</span>
+                                        <span class="country-name">${escapeText(s.state)}</span>
+                                        ${detail ? `<span class="country-cities">&middot; ${escapeText(detail)}</span>` : ''}
+                                    </div>
+                                    <span class="country-views">${Number(s.views || 0).toLocaleString()} (${s.shareOfNigeria}%)</span>
+                                </div>
+                                <div class="country-bar-track">
+                                    <div class="country-bar-fill" style="width:${pct}%;"></div>
                                 </div>
                             </div>
-                            <span class="location-time">${escapeText(formatRelativeTime(loc.visitedAt))}</span>
-                        </div>
-                    `;
-                }).join('');
+                        `;
+                    }).join('');
+                }
+
+                renderAdminLocationsFeed();
             } catch (err) {
                 console.error('Error fetching visitor analytics:', err);
             }

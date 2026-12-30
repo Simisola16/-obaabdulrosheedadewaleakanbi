@@ -189,20 +189,25 @@ button, input, textarea, select {
 }
 
 .brand-sub {
-  font-size: 0.7rem;
+  font-size: clamp(0.6rem, 2.5vw, 0.72rem);
   font-weight: 600;
   color: var(--brand-accent);
-  letter-spacing: 0.04em;
+  letter-spacing: 0.02em;
   text-transform: uppercase;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
+  line-height: 1.25;
+  white-space: normal;
   transition: font-size 0.28s ease;
 }
 
+@media (min-width: 900px) {
+  .brand-sub {
+    white-space: nowrap;
+    letter-spacing: 0.04em;
+  }
+}
+
 .site-header.scrolled .brand-sub {
-  font-size: 0.65rem;
+  font-size: clamp(0.58rem, 2.3vw, 0.66rem);
 }
 
 .desktop-nav {
@@ -543,12 +548,64 @@ button, input, textarea, select {
   position: relative;
   overflow: hidden;
   background: linear-gradient(180deg, var(--brand-white) 0%, var(--brand-hero-mid) 52%, var(--brand-cream) 100%);
-  padding: 2rem 0 3.5rem;
+  padding: 0.75rem 0 2.5rem;
 }
 
-@media (min-width: 640px) {
+@media (min-width: 1024px) {
   .hero-section {
-    padding: 3.25rem 0 4.5rem;
+    padding: 3rem 0 4.25rem;
+  }
+}
+
+/* Responsive top flow: on mobile/tablet (< 1024px), show Slide tightly under navbar,
+   followed by Marquee, then Latest Royal News BEFORE the Hero headline block */
+@media (max-width: 1023px) {
+  .home-top-flow {
+    display: flex;
+    flex-direction: column;
+    background: linear-gradient(180deg, var(--brand-white) 0%, var(--brand-hero-mid) 22%, var(--brand-cream) 40%);
+  }
+
+  .home-top-flow .hero-section,
+  .home-top-flow .hero-grid {
+    display: contents;
+  }
+
+  .home-top-flow .hero-orb {
+    display: none;
+  }
+
+  .home-top-flow .hero-visual {
+    order: 1;
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 0.6rem 1rem 1.15rem;
+  }
+
+  .home-top-flow .royal-marquee {
+    order: 2;
+  }
+
+  .home-top-flow #news {
+    order: 3;
+    padding: 2rem 0 1.25rem;
+  }
+
+  .home-top-flow #home-news-grid .editorial-card:nth-child(n+4) {
+    display: none;
+  }
+
+  .home-top-flow .hero-copy {
+    order: 4;
+    width: 100%;
+    max-width: var(--max-width);
+    margin: 0 auto;
+    padding: 1.5rem 1.25rem 2.25rem;
+  }
+
+  .home-top-flow .hero-cta-row {
+    display: none;
   }
 }
 
@@ -661,7 +718,7 @@ button, input, textarea, select {
 }
 
 .hero-heading {
-  margin-top: 1.25rem;
+  margin-top: 0;
   font-family: var(--font-display);
   font-size: clamp(2.15rem, 4.4vw, 3.45rem);
   font-weight: 700;
@@ -1009,7 +1066,7 @@ button, input, textarea, select {
 }
 
 .floating-badge.bottom-right {
-  bottom: 92px;
+  bottom: 22px;
   right: -14px;
   animation: floatGentle 5.5s ease-in-out infinite;
 }
@@ -1393,6 +1450,37 @@ button, input, textarea, select {
   font-weight: 700;
   text-transform: none;
   letter-spacing: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.card-chip i {
+  color: var(--brand-primary);
+  font-size: 0.66rem;
+}
+
+.views-summary-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--brand-white);
+  color: var(--brand-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-2xs);
+}
+
+.views-summary-pill i {
+  color: var(--brand-primary);
+}
+
+.views-summary-pill strong {
+  color: var(--brand-primary);
+  font-weight: 800;
 }
 
 .card-title {

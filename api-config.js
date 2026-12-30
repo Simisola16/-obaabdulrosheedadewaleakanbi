@@ -71,12 +71,21 @@
       headers['Content-Type'] = 'application/json';
     }
 
-    // Only attach Authorization when needed (avoids extra CORS preflights on public GETs)
+    // Only attach Authorization when needed (avoids extra CORS preflights on public routes)
     const isProtectedGet =
       path.startsWith('/auth') ||
       path.startsWith('/messages') ||
       path.startsWith('/analytics/summary');
-    const needsAuth = options.auth === true || method !== 'GET' || isProtectedGet;
+    const isPublicPost =
+      method === 'POST' &&
+      (path === '/analytics/visit' ||
+        path === '/messages' ||
+        path === '/auth/login' ||
+        /^\/news\/[^/]+\/view$/.test(path));
+    const needsAuth =
+      options.auth === true ||
+      (method !== 'GET' && !isPublicPost) ||
+      isProtectedGet;
 
     const token = getAuthToken();
     if (token && needsAuth && !headers.Authorization) {
@@ -267,6 +276,15 @@
     }
   }
 
+  function formatCompactViews(count, addPlus = false) {
+    const n = Number(count) || 0;
+    const suffix = addPlus ? '+' : '';
+    if (n >= 1000000) return `${(n / 1000000).toFixed(1).replace(/\.0$/, '')}M${suffix}`;
+    if (n >= 100000) return `${Math.floor(n / 1000)}K${suffix}`;
+    if (n >= 1000) return `${(n / 1000).toFixed(1).replace(/\.0$/, '')}K${suffix}`;
+    return `${n.toLocaleString()}${suffix}`;
+  }
+
   window.OluwoAPI = {
     API_BASE,
     API_ORIGIN,
@@ -280,6 +298,7 @@
     formatDisplayDate,
     toDateInputValue,
     formatRelativeTime,
+    formatCompactViews,
   };
 
   // Smooth navbar shrink on scroll
