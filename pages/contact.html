@@ -3,635 +3,280 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contact - Oluwo of Iwoland</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css">
-    <link rel="icon" href="./image/oluwo_logo-removebg-preview.png" type="image/png">
+    <title>Contact Us — Oluwo of Iwoland</title>
+    <link rel="icon" href="../image/oluwo_logo-removebg-preview.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="../styles/royal-ui.css">
     <style>
-        :root {
-            --gold: #D4AF37;
-            --red: #A52A2A;
-            --white: #FFFFFF;
-            --dark-red: #8B0000;
-            --light-gold: #E6C567;
-            --dark-gold: #B8860B;
-            --light-gray: #f5f5f5;
-            --dark-gray: #333;
+        .contact-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.75rem;
+            align-items: start;
         }
-        
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        @media (min-width: 900px) {
+            .contact-grid {
+                grid-template-columns: 0.9fr 1.1fr;
+                gap: 2rem;
+            }
         }
-        
-        body {
-            background-color: var(--white);
-            color: var(--dark-gray);
-            line-height: 1.6;
+        .contact-card {
+            border-radius: var(--radius-card);
+            border: 1px solid var(--border);
+            background: var(--brand-white);
+            padding: 1.75rem;
+            box-shadow: var(--shadow-xs);
         }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        } 
-        
-        /* Header Styles */
-        header {
-            background: linear-gradient(135deg, var(--red), var(--dark-red));
-            color: var(--white);
-            padding: 1rem 0;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        @media (min-width: 640px) {
+            .contact-card { padding: 2.25rem; }
         }
-        
-        .header-content {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-        
-        .logo-icon {
-            font-size: 2.5rem;
-            color: var(--gold);
-        }
-        
-        .logo-text h1 {
-            font-size: 1rem;
-            font-weight: 700;
-        }
-        
-        .logo-text p {
-            font-size: 0.9rem;
-            opacity: 0.9;
-        }
-
-        /* Added styles for logo image */
-        .logo-image img {
-            width: 100px;
-            height: auto;
-        }
-
-        .logo-image img:hover {
-            transform: scale(1.1);
-        }
-        
-        nav ul {
-            display: flex;
-            list-style: none;
-            gap: 25px;
-        }
-        
-        nav a {
-            color: var(--white);
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-            padding: 5px 10px;
-            border-radius: 4px;
-        }
-        
-        nav a:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--gold);
-        }
-        
-        .mobile-menu-btn {
-            display: none;
-            background: none;
-            border: none;
-            color: var(--white);
+        .contact-card h2 {
+            font-family: var(--font-display);
             font-size: 1.5rem;
-            cursor: pointer;
+            color: var(--brand-ink);
         }
-
-        /* Navbar Shrink on Scroll */
-        header,
-        header .header-content,
-        header .logo-image img,
-        header .logo-text h1,
-        header .logo-text p,
-        header nav a {
-            transition: all 0.3s ease;
-        }
-
-        header.scrolled {
-            padding: 0.35rem 0;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
-        }
-
-        header.scrolled .logo-image img {
-            width: 68px;
-        }
-
-        header.scrolled .logo-text h1 {
-            font-size: 0.9rem;
-        }
-
-        header.scrolled .logo-text p {
-            font-size: 0.78rem;
-        }
-
-        header.scrolled nav a {
-            font-size: 0.98rem;
-            padding: 4px 8px;
-        }
-
-        /* Professional Marquee */
-        .ticker-container {
-            background: var(--gold);
-            color: var(--dark-red);
-            padding: 10px 0;
-            overflow: hidden;
-            position: relative;
-            border-bottom: 2px solid var(--dark-gold);
-        }
-        
-        .ticker-content {
+        .contact-list {
+            list-style: none;
+            margin-top: 1.5rem;
             display: flex;
-            animation: ticker 25s linear infinite;
-            white-space: nowrap;
+            flex-direction: column;
+            gap: 1.15rem;
         }
-        
-        .ticker-item {
+        .contact-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.9rem;
+        }
+        .contact-icon-box {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-sm);
+            background: var(--brand-primary-soft);
+            color: var(--brand-primary);
             display: flex;
             align-items: center;
-            padding: 0 30px;
-            font-weight: 600;
+            justify-content: center;
+            flex-shrink: 0;
             font-size: 0.95rem;
         }
-        
-        .ticker-icon {
-            color: var(--dark-red);
-            margin-right: 10px;
-            font-size: 1.1rem;
-        }
-        
-        @keyframes ticker {
-            0% { transform: translateX(100%); }
-            100% { transform: translateX(-100%); }
-        }
-        
-        .ticker-container:hover .ticker-content {
-            animation-play-state: paused;
-        }
-        
-        /* Contact Section */
-        .contact {
-            padding: 80px 0;
-            background: var(--light-gray);
-        }
-        
-        .section-title {
-            text-align: center;
-            margin-bottom: 50px;
-            position: relative;
-        }
-        
-        .section-title h2 {
-            font-size: 2.5rem;
-            color: var(--red);
-            display: inline-block;
-            padding-bottom: 10px;
-        }
-        
-        .section-title h2::after {
-            content: '';
-            position: absolute;
-            width: 80px;
-            height: 4px;
-            background: var(--gold);
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-        }
-        
-        .contact-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 50px;
-        }
-        
-        .contact-info {
-            background: var(--white);
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-        }
-        
-        .contact-info h3 {
-            font-size: 1.8rem;
-            margin-bottom: 30px;
-            color: var(--dark-red);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .contact-info ul {
-            list-style: none;
-        }
-        
-        .contact-info li {
-            margin-bottom: 20px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-        
-        .contact-info i {
-            color: var(--gold);
-            font-size: 1.2rem;
-            width: 20px;
-        }
-        
-        .social-links {
-            display: flex;
-            gap: 15px;
-            margin-top: 30px;
-        }
-        
-        .social-links a {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 50px;
-            height: 50px;
-            background: var(--dark-red);
-            color: var(--white);
-            border-radius: 50%;
-            transition: all 0.3s ease;
-        }
-        
-        .social-links a:hover {
-            background: var(--gold);
-            color: var(--dark-gray);
-            transform: translateY(-5px);
-        }
-        
-        .contact-form {
-            background: var(--white);
-            padding: 40px;
-            border-radius: 10px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
-        }
-        
-        .contact-form h3 {
-            font-size: 1.8rem;
-            margin-bottom: 30px;
-            color: var(--dark-red);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        .form-group label {
+        .contact-list strong {
             display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-            color: var(--dark-gray);
+            font-size: 0.85rem;
+            color: var(--brand-ink);
         }
-        
-        .form-group input,
-        .form-group textarea {
-            width: 100%;
-            padding: 12px;
-            border: 2px solid #ddd;
-            border-radius: 5px;
-            font-size: 1rem;
-            transition: border-color 0.3s ease;
+        .contact-list span {
+            font-size: 0.86rem;
+            color: var(--brand-muted);
         }
-        
-        .form-group input:focus,
-        .form-group textarea:focus {
-            outline: none;
-            border-color: var(--gold);
+        .form-stack {
+            margin-top: 1.4rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.1rem;
         }
-        
-        .form-group textarea {
-            resize: vertical;
-            min-height: 120px;
-        }
-        
-        .submit-btn {
-            background: var(--red);
-            color: var(--white);
-            padding: 12px 30px;
-            border: none;
-            border-radius: 5px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
-        
-        .submit-btn:hover {
-            background: var(--dark-red);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
-        }
-        
-        /* Footer */
-        footer {
-            background: linear-gradient(135deg, var(--red), var(--dark-red));
-            color: var(--white);
-            padding: 60px 0 20px;
-        }
-
-        footer a {
-            color: var(--white);
-            text-decoration: none;
-        }
-
-        .footer-content {
+        .form-grid-2 {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 40px;
-            margin-bottom: 40px;
+            grid-template-columns: 1fr;
+            gap: 1.1rem;
         }
-
-        .footer-column h3 {
-            font-size: 1.5rem;
-            margin-bottom: 20px;
-            position: relative;
-            padding-bottom: 10px;
+        @media (min-width: 640px) {
+            .form-grid-2 { grid-template-columns: 1fr 1fr; }
         }
-
-        .footer-column h3::after {
-            content: '';
-            position: absolute;
-            width: 50px;
-            height: 3px;
-            background: var(--gold);
-            bottom: 0;
-            left: 0;
+        .status-banner {
+            display: none;
+            padding: 0.85rem 1rem;
+            border-radius: var(--radius-ui);
+            font-size: 0.86rem;
+            font-weight: 600;
         }
-
-        .contact-info {
-            list-style: none;
+        .status-banner.success {
+            display: block;
+            background: rgba(22, 163, 74, 0.1);
+            color: #166534;
+            border: 1px solid rgba(22, 163, 74, 0.25);
         }
-
-        .contact-info li {
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .social-links {
-            display: flex;
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .social-links a {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--white);
-            border-radius: 50%;
-            transition: all 0.3s ease;
-        }
-
-        .social-links a:hover {
-            background: var(--gold);
-            color: var(--dark-gray);
-            transform: translateY(-5px);
-        }
-
-        .copyright {
-            text-align: center;
-            padding-top: 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 0.9rem;
-            opacity: 0.8;
-        }
-
-        /* Responsive Design */
-        @media (max-width: 992px) {
-            .contact-content {
-                grid-template-columns: 1fr;
-            }
-        }
-        
-        @media (max-width: 768px) {
-            nav ul {
-                display: none;
-                position: absolute;
-                top: 100%;
-                left: 0;
-                width: 100%;
-                background: var(--dark-red);
-                flex-direction: column;
-                padding: 20px;
-                gap: 15px;
-                box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
-            }
-            
-            nav ul.show {
-                display: flex;
-            }
-            
-            .mobile-menu-btn {
-                display: block;
-            }
-        }
-        
-        @media (max-width: 576px) {
-            .section-title h2 {
-                font-size: 2rem;
-            }
+        .status-banner.error {
+            display: block;
+            background: rgba(220, 38, 38, 0.1);
+            color: #991b1b;
+            border: 1px solid rgba(220, 38, 38, 0.25);
         }
     </style>
 </head>
 <body>
-    <!-- Header -->
-    <header>
-        <div class="header-content">
-            <div class=" container logo">
-                <div class="logo-image">
-                    <img src="/image/oluwo_logo-removebg-preview.png" alt="">
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="../index.html" class="brand-link">
+                <img src="../image/oluwo_logo-removebg-preview.png" alt="Oluwo of Iwoland Crest" class="brand-logo">
+                <div class="brand-text">
+                    <span class="brand-title">Oluwo of Iwoland</span>
+                    <span class="brand-sub">Oba Abdulrosheed Adewale Akanbi</span>
                 </div>
-                <div class="logo-text">
-                    <h1>His Imperial Majesty, Oba Abdulrosheed Adewale Akanbi</h1>
-                    <p>Oluwo of Iwoland</p>
-                </div>
-            </div>
-            
-            <nav class="container">
-                <ul id="nav-menu">
-                    <li><a href="/index.html"><i class="fas fa-home"></i> Home</a></li>
-                    <li><a href="/pages/about.html"><i class="fas fa-info-circle"></i> About</a></li>
-                    <li><a href="/pages/activities.html"><i class="fas fa-calendar-alt"></i> Activities</a></li>
-                    <li><a href="/pages/gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
-                    <li><a href="/pages/news.html"><i class="fas fa-newspaper"></i> News</a></li>
-                    <li><a href="/pages/contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
-                    <li><a href="/admin.html"><i class="fas fa-user-shield"></i> Admin</a></li>
-                </ul>
-                <button class="mobile-menu-btn" id="mobile-menu">
-                    <i class="fas fa-bars"></i>
-                </button>
+            </a>
+
+            <nav class="desktop-nav" aria-label="Main Navigation">
+                <a href="../index.html" class="nav-pill">Home</a>
+                <a href="about.html" class="nav-pill">About</a>
+                <a href="news.html" class="nav-pill">News</a>
+                <a href="activities.html" class="nav-pill">Activities</a>
+                <a href="gallery.html" class="nav-pill">Gallery</a>
+                <a href="contact.html" class="nav-pill active">Contact</a>
             </nav>
+
+            <div class="header-actions">
+                <a href="gallery.html" class="icon-circle-btn" title="Royal Gallery" aria-label="Royal Gallery"><i class="fas fa-images"></i></a>
+                <a href="../admin.html" class="icon-circle-btn" title="Admin Portal" aria-label="Admin Portal"><i class="fas fa-user-shield"></i></a>
+                <a href="news.html" class="header-cta"><i class="fas fa-newspaper"></i><span class="header-cta-label">Royal News</span></a>
+            </div>
         </div>
     </header>
-    <!-- Professional Marquee -->
-    <div class="ticker-container">
-        <div class="ticker-content">
-            <div class="ticker-item">
-                <i class="fas fa-star ticker-icon"></i>
-                <span>His Royal Majesty welcomes you to the official website of the ancient Iwo Kingdom</span>
+
+    <!-- Editorial Page Intro -->
+    <section class="page-intro">
+        <div class="container page-intro-row">
+            <div>
+                <div class="section-eyebrow">
+                    <i class="fas fa-envelope-open-text"></i>
+                    <span>Palace Secretariat</span>
+                </div>
+                <h1 class="section-heading" style="font-size: clamp(2rem, 3.8vw, 2.75rem);">Contact The Royal Palace</h1>
+                <p class="section-sub">Reach the Palace Secretariat for appointments, official correspondence, cultural invitations, and community inquiries.</p>
             </div>
-            <div class="ticker-item">
-                <i class="fas fa-calendar-alt ticker-icon"></i>
-                <span>Annual Cultural Festival: August 15-18, 2023 at the Royal Palace</span>
-            </div>
-            <div class="ticker-item">
-                <i class="fas fa-graduation-cap ticker-icon"></i>
-                <span>Scholarship applications now open for outstanding students in Iwoland</span>
-            </div>
-            <div class="ticker-item">
-                <i class="fas fa-hands-helping ticker-icon"></i>
-                <span>Community development initiative launched to empower local artisans</span>
+            <div class="page-intro-note">
+                <i class="fas fa-clock"></i>
+                <span>Mon–Fri &middot; 9:00 AM – 5:00 PM</span>
             </div>
         </div>
-    </div>
-    
-    <!-- Contact Section -->
-    <section class="contact" id="contact">
+    </section>
+
+    <main class="section-block" style="padding-top: 2.25rem;">
         <div class="container">
-            <div class="section-title">
-                <h2>Contact Us</h2>
-            </div>
-            <div class="contact-content">
-                <div class="contact-info">
-                    <h3><i class="fas fa-address-book"></i> Get In Touch</h3>
-                    <ul>
-                        <li><i class="fas fa-map-marker-alt"></i> <div><strong>Oluwo's Palace</strong><br>Iwo, Osun State, Nigeria</div></li>
-                        <li><i class="fas fa-phone"></i> <div><strong>Phone:</strong><br>+234 123 456 7890</div></li>
-                        <li><i class="fas fa-envelope"></i> <div><strong>Email:</strong><br>contact@oluwo-iwoland.org</div></li>
-                        <li><i class="fas fa-clock"></i> <div><strong>Office Hours:</strong><br>Monday - Friday: 9:00 AM - 5:00 PM</div></li>
+            <div class="contact-grid">
+                <!-- Left: Palace Information Card -->
+                <div class="contact-card">
+                    <div class="section-eyebrow"><i class="fas fa-landmark"></i><span>Direct Details</span></div>
+                    <h2 style="margin-top: 0.35rem;">Get In Touch</h2>
+                    <p style="margin-top: 0.45rem; font-size: 0.88rem; color: var(--brand-muted);">
+                        Visitors and delegations are warmly welcomed by appointment at Oluwo's Palace.
+                    </p>
+
+                    <ul class="contact-list">
+                        <li>
+                            <div class="contact-icon-box"><i class="fas fa-map-marker-alt"></i></div>
+                            <div>
+                                <strong>Oluwo's Palace</strong>
+                                <span>Iwo, Osun State, Nigeria</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="contact-icon-box" style="background: var(--brand-accent-soft); color: var(--brand-accent);"><i class="fas fa-phone"></i></div>
+                            <div>
+                                <strong>Phone</strong>
+                                <span>+234 123 456 7890</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="contact-icon-box"><i class="fas fa-envelope"></i></div>
+                            <div>
+                                <strong>Email</strong>
+                                <span>contact@oluwo-iwoland.org &middot; greateiwoemperor@gmail.com</span>
+                            </div>
+                        </li>
+                        <li>
+                            <div class="contact-icon-box" style="background: var(--brand-accent-soft); color: var(--brand-accent);"><i class="fas fa-clock"></i></div>
+                            <div>
+                                <strong>Office Hours</strong>
+                                <span>Monday – Friday: 9:00 AM – 5:00 PM</span>
+                            </div>
+                        </li>
                     </ul>
-                    <div class="social-links">
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-youtube"></i></a>
+
+                    <div style="margin-top: 1.75rem; padding-top: 1.25rem; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; gap: 0.65rem;">
+                        <a href="#" class="social-pill fb"><i class="fab fa-facebook-f"></i><span>Facebook</span></a>
+                        <a href="#" class="social-pill ig"><i class="fab fa-instagram"></i><span>Instagram</span></a>
+                        <a href="mailto:greateiwoemperor@gmail.com" class="social-pill ig"><i class="fas fa-envelope"></i><span>Email Directly</span></a>
                     </div>
                 </div>
-                
-                <div class="contact-form">
-                    <h3><i class="fas fa-envelope"></i> Send a Message</h3>
-                    <form id="contactForm">
-                        <div class="form-group">
-                            <label for="name">Full Name</label>
-                            <input type="text" id="name" name="name" required>
+
+                <!-- Right: Contact Form Card (MongoDB /api/messages) -->
+                <div class="contact-card">
+                    <div class="section-eyebrow"><i class="fas fa-paper-plane"></i><span>Direct Dispatch</span></div>
+                    <h2 style="margin-top: 0.35rem;">Send a Message</h2>
+                    <p style="margin-top: 0.45rem; font-size: 0.88rem; color: var(--brand-muted);">
+                        Your message goes directly to the Palace Secretariat dashboard.
+                    </p>
+
+                    <form id="contactForm" class="form-stack">
+                        <div class="form-grid-2">
+                            <div>
+                                <label for="name" class="royal-label">Full Name</label>
+                                <input type="text" id="name" name="name" autocomplete="name" class="royal-input" placeholder="Your full name" required>
+                            </div>
+                            <div>
+                                <label for="email" class="royal-label">Email Address</label>
+                                <input type="email" id="email" name="email" autocomplete="email" class="royal-input" placeholder="you@example.com" required>
+                            </div>
                         </div>
-                        <div class="form-group">
-                            <label for="email">Email Address</label>
-                            <input type="email" id="email" name="email" required>
+
+                        <div>
+                            <label for="subject" class="royal-label">Subject</label>
+                            <input type="text" id="subject" name="subject" class="royal-input" placeholder="Purpose of your message" required>
                         </div>
-                        <div class="form-group">
-                            <label for="subject">Subject</label>
-                            <input type="text" id="subject" name="subject" required>
+
+                        <div>
+                            <label for="message" class="royal-label">Message</label>
+                            <textarea id="message" name="message" rows="5" class="royal-textarea" placeholder="Write your message to the Palace..." required></textarea>
                         </div>
-                        <div class="form-group">
-                            <label for="message">Message</label>
-                            <textarea id="message" name="message" required></textarea>
-                        </div>
-                        <button type="submit" class="submit-btn">Send Message</button>
+
+                        <div id="contactStatus" class="status-banner" role="status"></div>
+
+                        <button type="submit" id="contactSubmitBtn" class="btn-primary" style="width: 100%;">
+                            <span>Send Message to Palace</span>
+                            <i class="fas fa-paper-plane arrow-shift"></i>
+                        </button>
                     </form>
                 </div>
             </div>
         </div>
-    </section>
-    
+    </main>
+
     <!-- Footer -->
-    <footer id="contact">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-column">
-                    <h3>Contact Information</h3>
-                    <ul class="contact-info">
-                        <li><i class="fas fa-map-marker-alt"></i> Oluwo's Palace, Iwo, Osun State, Nigeria</li>
-                        <li><i class="fas fa-phone"></i> +234 123 456 7890</li>
-                        <li><i class="fas fa-envelope"></i> contact@oluwo-iwoland.org</li>
-                    </ul>
-                    <div class="social-links">
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-youtube"></i></a>
-                    </div>
-                </div>
-                
-                <div class="footer-column">
-                    <h3>Quick Links</h3>
-                    <ul class="contact-info">
-                        <li><a href="#"><i class="fas fa-arrow-right"></i> Home</a></li>
-                        <li><a href="#about"><i class="fas fa-arrow-right"></i> About Oluwo</a></li>
-                        <li><a href="#activities"><i class="fas fa-arrow-right"></i> Activities</a></li>
-                        <li><a href="#gallery"><i class="fas fa-arrow-right"></i> Gallery</a></li>
-                    </ul>
-                </div>
-                
-                <div class="footer-column">
-                    <h3>Visit The Palace</h3>
-                    <p>The palace of the Oluwo of Iwoland is open to visitors by appointment. Experience the rich cultural heritage and history of the Iwo Kingdom.</p>
-                </div>
+    <footer class="site-footer">
+        <div class="container footer-row">
+            <div class="footer-brand">
+                <img src="../image/oluwo_logo-removebg-preview.png" alt="Oluwo of Iwoland">
+                <div class="footer-tagline"><strong>Oluwo of Iwoland</strong> &middot; Ancient Iwo Kingdom, Osun State, Nigeria</div>
             </div>
-            
-            <div class="copyright">
-                <p>&copy; 2023 Oluwo of Iwoland - All Rights Reserved | Designed with <i class="fas fa-heart" style="color: var(--gold);"></i> for the Kingdom</p>
+            <div class="footer-right">
+                <a href="../index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="news.html">News</a>
+                <a href="activities.html">Activities</a>
+                <a href="gallery.html">Gallery</a>
+                <a href="../admin.html" class="social-pill fb"><i class="fas fa-user-shield"></i><span>Admin</span></a>
+                <span>&copy; 2026 OLUWO OF IWOLAND</span>
             </div>
         </div>
     </footer>
 
-    <script>
-        // Mobile menu toggle
-        const mobileMenuBtn = document.getElementById('mobile-menu');
-        const navMenu = document.getElementById('nav-menu');
-        
-        mobileMenuBtn.addEventListener('click', () => {
-            navMenu.classList.toggle('show');
-        });
-        
-        // Smooth scrolling
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-                
-                document.querySelector(this.getAttribute('href')).scrollIntoView({
-                    behavior: 'smooth'
-                });
-                
-                // Close mobile menu after clicking
-                navMenu.classList.remove('show');
-            });
-        });
-    </script>
-    <!-- MongoDB Backend API Scripts -->
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <a href="../index.html" class="mobile-tab"><i class="fas fa-home"></i><span>Home</span></a>
+        <a href="news.html" class="mobile-tab"><i class="fas fa-newspaper"></i><span>News</span></a>
+        <a href="activities.html" class="mobile-tab"><i class="fas fa-calendar-alt"></i><span>Activities</span></a>
+        <a href="gallery.html" class="mobile-tab"><i class="fas fa-images"></i><span>Gallery</span></a>
+        <a href="contact.html" class="mobile-tab active"><i class="fas fa-envelope"></i><span>Contact</span></a>
+    </nav>
+
     <script src="../api-config.js"></script>
     <script>
         const { apiRequest } = window.OluwoAPI;
         const contactForm = document.getElementById('contactForm');
+        const statusBanner = document.getElementById('contactStatus');
+        const submitBtn = document.getElementById('contactSubmitBtn');
 
         contactForm.addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -642,19 +287,30 @@
             const message = document.getElementById('message').value.trim();
 
             if (!name || !email || !subject || !message) {
-                alert('Please fill in all fields.');
+                statusBanner.className = 'status-banner error';
+                statusBanner.textContent = 'Please fill in all fields.';
                 return;
             }
+
+            const originalHtml = submitBtn.innerHTML;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i><span>Sending...</span>';
+            statusBanner.className = 'status-banner';
 
             try {
                 await apiRequest('/messages', {
                     method: 'POST',
                     body: JSON.stringify({ name, email, subject, message }),
                 });
-                alert('Message sent successfully!');
+                statusBanner.className = 'status-banner success';
+                statusBanner.textContent = 'Your message has been delivered to the Palace Secretariat!';
                 contactForm.reset();
             } catch (error) {
-                alert('Error sending message: ' + error.message);
+                statusBanner.className = 'status-banner error';
+                statusBanner.textContent = 'Error sending message: ' + error.message;
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalHtml;
             }
         });
     </script>

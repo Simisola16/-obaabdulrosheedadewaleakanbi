@@ -3,658 +3,264 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>News Feed - Oluwo of Iwoland</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" href="./image/oluwo_logo-removebg-preview.png" type="image/png">
-    <style>
-        :root {
-            --gold: #D4AF37;
-            --red: #A52A2A;
-            --white: #FFFFFF;
-            --dark-red: #8B0000;
-            --light-gold: #E6C567;
-            --dark-gold: #B8860B;
-            --light-gray: #f5f5f5;
-            --dark-gray: #333;
-            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            --shadow-hover: 0 8px 25px rgba(0, 0, 0, 0.15);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Georgia', 'Times New Roman', serif;
-        }
-
-        body {
-            background: linear-gradient(135deg, var(--light-gray) 0%, #e8e8e8 100%);
-            color: var(--dark-gray);
-            line-height: 1.7;
-            font-size: 16px;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        h1, h2, h3 {
-            font-family: 'Georgia', serif;
-            font-weight: 600;
-        }
-
-        p {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        /* Header Styles */
-        header {
-            background: linear-gradient(135deg, var(--red), var(--dark-red));
-            color: var(--white);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-        }
-
-        .header-content {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .logo-icon {
-            font-size: 2.5rem;
-            color: var(--gold);
-        }
-
-        .logo-text h1 {
-            font-size: 1rem;
-            font-weight: 700;
-        }
-
-        .logo-text p {
-            font-size: 0.9rem;
-            opacity: 0.9;
-        }
-
-        .logo-image img {
-            width: 100px;
-            height: auto;
-        }
-
-        nav ul {
-            display: flex;
-            list-style: none;
-            gap: 25px;
-        }
-
-        nav a {
-            color: var(--white);
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-            padding: 5px 10px;
-            border-radius: 4px;
-        }
-
-        nav a:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--gold);
-        }
-
-        .mobile-menu-btn {
-            display: none;
-            background: none;
-            border: none;
-            color: var(--white);
-            font-size: 1.5rem;
-            cursor: pointer;
-        }
-
-        /* Navbar Shrink on Scroll */
-        header,
-        header .header-content,
-        header .logo-image img,
-        header .logo-text h1,
-        header .logo-text p,
-        header nav a {
-            transition: all 0.3s ease;
-        }
-
-        header.scrolled {
-            padding: 2px 0;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
-        }
-
-        header.scrolled .logo-image img {
-            width: 68px;
-        }
-
-        header.scrolled .logo-text h1 {
-            font-size: 0.9rem;
-        }
-
-        header.scrolled .logo-text p {
-            font-size: 0.78rem;
-        }
-
-        header.scrolled nav a {
-            font-size: 0.98rem;
-            padding: 4px 8px;
-        }
-
-        /* News Feed Section */
-        .news-feed {
-            padding: 80px 0;
-            background: var(--white);
-        }
-
-        .section-title {
-            text-align: center;
-            margin-bottom: 50px;
-            position: relative;
-        }
-
-        .section-title h2 {
-            font-size: 2.5rem;
-            color: var(--red);
-            display: inline-block;
-            padding-bottom: 10px;
-        }
-
-        .section-title h2::after {
-            content: '';
-            position: absolute;
-            width: 80px;
-            height: 4px;
-            background: var(--gold);
-            bottom: 0;
-            left: 50%;
-            transform: translateX(-50%);
-        }
-
-        .news-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 30px;
-        }
-
-        .news-card {
-            background: var(--white);
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-            transition: transform 0.3s ease, box-shadow 0.3s ease;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .news-card:hover {
-            transform: translateY(-10px);
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
-        }
-
-        .news-image {
-            height: 250px;
-            width: 100%;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .news-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s ease;
-        }
-
-        .news-card:hover .news-image img {
-            transform: scale(1.05);
-        }
-
-        /* . {
-            position: absolute;
-            top: 15px;
-            left: 15px;
-            background: var(--gold);
-            color: var(--dark-gray);
-            padding: 6px 15px;
-            border-radius: 25px;
-            font-size: 0.8rem;
-            font-weight: 600;
-            z-index: 2;
-        } */
-
-        .news-content {
-            padding: 25px;
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .news-date {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            color: var(--dark-gold);
-            font-weight: 600;
-            margin-bottom: 15px;
-            font-size: 0.9rem;
-        }
-
-        .news-title {
-            font-size: 1.5rem;
-            margin-bottom: 15px;
-            font-weight: 700;
-            color: var(--dark-red);
-            line-height: 1.3;
-        }
-
-        .news-excerpt {
-            color: #555;
-            margin-bottom: 20px;
-            font-size: 1rem;
-            line-height: 1.6;
-            display: -webkit-box;
-            -webkit-line-clamp: 3;
-            -webkit-box-orient: vertical;
-            overflow: hidden;
-        }
-
-        .news-excerpt.expanded {
-            -webkit-line-clamp: unset;
-            display: block;
-        }
-
-        .read-more-btn {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: var(--red);
-            color: var(--white);
-            padding: 12px 25px;
-            border-radius: 25px;
-            text-decoration: none;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            border: none;
-            cursor: pointer;
-            align-self: flex-start;
-            margin-top: auto;
-        }
-
-        .read-more-btn:hover {
-            background: var(--dark-red);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(165, 42, 42, 0.3);
-        }
-
-        /* Loading State */
-        .loading {
-            text-align: center;
-            padding: 50px;
-            font-size: 1.2rem;
-            color: var(--dark-gold);
-        }
-
-        .loading i {
-            animation: spin 1s linear infinite;
-            margin-right: 10px;
-        }
-
-        @keyframes spin {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
-        }
-
-        /* Empty State */
-        .empty-state {
-            text-align: center;
-            padding: 80px 20px;
-            background: var(--white);
-            border-radius: 15px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-        }
-
-        .empty-state i {
-            font-size: 4rem;
-            color: var(--light-gold);
-            margin-bottom: 20px;
-        }
-
-        .empty-state h3 {
-            font-size: 1.8rem;
-            color: var(--dark-red);
-            margin-bottom: 10px;
-        }
-
-        .empty-state p {
-            color: #666;
-            font-size: 1.1rem;
-        }
-
-        /* Footer */
-        footer {
-            background: linear-gradient(135deg, var(--red), var(--dark-red));
-            color: var(--white);
-            padding: 60px 0 20px;
-        }
-
-        footer a {
-            color: var(--white);
-            text-decoration: none;
-        }
-
-        .footer-content {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 40px;
-            margin-bottom: 40px;
-        }
-
-        .footer-column h3 {
-            font-size: 1.5rem;
-            margin-bottom: 20px;
-            position: relative;
-            padding-bottom: 10px;
-        }
-
-        .footer-column h3::after {
-            content: '';
-            position: absolute;
-            width: 50px;
-            height: 3px;
-            background: var(--gold);
-            bottom: 0;
-            left: 0;
-        }
-
-        .contact-info {
-            list-style: none;
-        }
-
-        .contact-info li {
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .social-links {
-            display: flex;
-            gap: 15px;
-            margin-top: 20px;
-        }
-
-        .social-links a {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            width: 40px;
-            height: 40px;
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--white);
-            border-radius: 50%;
-            transition: all 0.3s ease;
-        }
-
-        .social-links a:hover {
-            background: var(--gold);
-            color: var(--dark-gray);
-            transform: translateY(-5px);
-        }
-
-        .copyright {
-            text-align: center;
-            padding-top: 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 0.9rem;
-            opacity: 0.8;
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            nav ul {
-                display: none;
-                position: absolute;
-                top: 100%;
-                left: 0;
-                width: 100%;
-                background: var(--dark-red);
-                flex-direction: column;
-                padding: 20px;
-                gap: 15px;
-            }
-
-            nav ul.show {
-                display: flex;
-            }
-
-            .mobile-menu-btn {
-                display: block;
-            }
-
-            .news-container {
-                grid-template-columns: 1fr;
-            }
-
-            .section-title h2 {
-                font-size: 2rem;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .container {
-                padding: 0 15px;
-            }
-
-            .news-feed {
-                padding: 60px 0;
-            }
-        }
-    </style>
+    <title>Royal News Feed — Oluwo of Iwoland</title>
+    <link rel="icon" href="../image/oluwo_logo-removebg-preview.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="../styles/royal-ui.css">
 </head>
 <body>
-    <!-- Header -->
-    <header>
-        <div class="container">
-            <div class="header-content">
-                <div class="logo">
-                    <div class="logo-image">
-                        <img src="../image/oluwo_logo-removebg-preview.png" alt="Oluwo Logo">
-                    </div>
-                    <div class="logo-text">
-                        <h1>His Imperial Majesty, Oba Abdulrosheed Adewale Akanbi</h1>
-                        <p>Oluwo of Iwoland</p>
-                    </div>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="../index.html" class="brand-link">
+                <img src="../image/oluwo_logo-removebg-preview.png" alt="Oluwo of Iwoland Crest" class="brand-logo">
+                <div class="brand-text">
+                    <span class="brand-title">Oluwo of Iwoland</span>
+                    <span class="brand-sub">Oba Abdulrosheed Adewale Akanbi</span>
                 </div>
+            </a>
 
-                <nav>
-                    <ul id="nav-menu">
-                        <li><a href="../index.html"><i class="fas fa-home"></i> Home</a></li>
-                        <li><a href="about.html"><i class="fas fa-info-circle"></i> About</a></li>
-                        <li><a href="activities.html"><i class="fas fa-calendar-alt"></i> Activities</a></li>
-                        <li><a href="gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
-                        <li><a href="news.html"><i class="fas fa-newspaper"></i> News</a></li>
-                        <li><a href="contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
-                        <li><a href="../admin.html"><i class="fas fa-user-shield"></i> Admin</a></li>
-                    </ul>
-                    <button class="mobile-menu-btn" id="mobile-menu">
-                        <i class="fas fa-bars"></i>
-                    </button>
-                </nav>
+            <nav class="desktop-nav" aria-label="Main Navigation">
+                <a href="../index.html" class="nav-pill">Home</a>
+                <a href="about.html" class="nav-pill">About</a>
+                <a href="news.html" class="nav-pill active">News</a>
+                <a href="activities.html" class="nav-pill">Activities</a>
+                <a href="gallery.html" class="nav-pill">Gallery</a>
+                <a href="contact.html" class="nav-pill">Contact</a>
+            </nav>
+
+            <div class="header-actions">
+                <a href="gallery.html" class="icon-circle-btn" title="Royal Gallery" aria-label="Royal Gallery"><i class="fas fa-images"></i></a>
+                <a href="../admin.html" class="icon-circle-btn" title="Admin Portal" aria-label="Admin Portal"><i class="fas fa-user-shield"></i></a>
+                <a href="contact.html" class="header-cta"><i class="fas fa-crown"></i><span class="header-cta-label">Palace Office</span></a>
             </div>
         </div>
     </header>
 
-    <!-- News Feed Section -->
-    <section class="news-feed">
-        <div class="container">
-            <div class="section-title">
-                <h2><i class="fas fa-newspaper"></i> Royal News Feed</h2>
-            </div>
-
-            <div id="news-container" class="news-container">
-                <!-- News cards will be loaded dynamically -->
-                <div class="loading">
-                    <i class="fas fa-spinner"></i>
-                    Loading news...
+    <!-- Editorial Page Intro -->
+    <section class="page-intro">
+        <div class="container page-intro-row">
+            <div>
+                <div class="section-eyebrow">
+                    <i class="fas fa-feather-alt"></i>
+                    <span>Oluwo Palace Press</span>
                 </div>
+                <h1 class="section-heading" style="font-size: clamp(2rem, 3.8vw, 2.75rem);">Royal News &amp; Dispatches</h1>
+                <p class="section-sub">Official statements, cultural highlights, and community milestones directly from the Palace of the Oluwo of Iwoland.</p>
+            </div>
+            <div class="page-intro-note" id="newsCountPill">
+                <i class="fas fa-newspaper"></i>
+                <span>Loading dispatches...</span>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer>
+    <!-- Floating Filter Panel + 3-Column Editorial News Grid -->
+    <main class="section-block" style="padding-top: 2rem;">
         <div class="container">
-            <div class="footer-content">
-                <div class="footer-column">
-                    <h3>Contact Information</h3>
-                    <ul class="contact-info">
-                        <li><i class="fas fa-map-marker-alt"></i> Oluwo's Palace, Iwo, Osun State, Nigeria</li>
-                        <li><i class="fas fa-phone"></i> +234 123 456 7890</li>
-                        <li><i class="fas fa-envelope"></i> contact@oluwo-iwoland.org</li>
-                    </ul>
-                    <div class="social-links">
-                        <a href="#"><i class="fab fa-facebook-f"></i></a>
-                        <a href="#"><i class="fab fa-twitter"></i></a>
-                        <a href="#"><i class="fab fa-instagram"></i></a>
-                        <a href="#"><i class="fab fa-youtube"></i></a>
+            <div class="filter-panel">
+                <div class="filter-panel-row">
+                    <div class="search-input-wrap">
+                        <i class="fas fa-search"></i>
+                        <input type="search" id="newsSearch" class="search-input" placeholder="Search royal news by title or topic...">
                     </div>
-                </div>
-
-                <div class="footer-column">
-                    <h3>Quick Links</h3>
-                    <ul class="contact-info">
-                        <li><a href="../index.html"><i class="fas fa-arrow-right"></i> Home</a></li>
-                        <li><a href="about.html"><i class="fas fa-arrow-right"></i> About Oluwo</a></li>
-                        <li><a href="activities.html"><i class="fas fa-arrow-right"></i> Activities</a></li>
-                        <li><a href="gallery.html"><i class="fas fa-arrow-right"></i> Gallery</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-column">
-                    <h3>Visit The Palace</h3>
-                    <p>The palace of the Oluwo of Iwoland is open to visitors by appointment. Experience the rich cultural heritage and history of the Iwo Kingdom.</p>
+                    <div class="segmented-tabs" id="newsSortTabs" role="tablist" aria-label="Sort news">
+                        <button type="button" class="seg-btn active" data-sort="newest">Newest First</button>
+                        <button type="button" class="seg-btn" data-sort="oldest">Oldest First</button>
+                    </div>
                 </div>
             </div>
 
-            <div class="copyright">
-                <p>&copy; 2023 Oluwo of Iwoland - All Rights Reserved | Designed with <i class="fas fa-heart" style="color: var(--gold);"></i> for the Kingdom</p>
+            <div class="cards-grid-3" id="news-container">
+                <div class="skeleton-card"><div class="skeleton-box" style="aspect-ratio:4/3;"></div><div style="padding:1.25rem;"><div class="skeleton-box" style="height:14px;width:40%;border-radius:8px;"></div><div class="skeleton-box" style="height:20px;width:90%;border-radius:8px;margin-top:12px;"></div><div class="skeleton-box" style="height:14px;width:75%;border-radius:8px;margin-top:10px;"></div></div></div>
+                <div class="skeleton-card"><div class="skeleton-box" style="aspect-ratio:4/3;"></div><div style="padding:1.25rem;"><div class="skeleton-box" style="height:14px;width:40%;border-radius:8px;"></div><div class="skeleton-box" style="height:20px;width:85%;border-radius:8px;margin-top:12px;"></div><div class="skeleton-box" style="height:14px;width:70%;border-radius:8px;margin-top:10px;"></div></div></div>
+                <div class="skeleton-card"><div class="skeleton-box" style="aspect-ratio:4/3;"></div><div style="padding:1.25rem;"><div class="skeleton-box" style="height:14px;width:40%;border-radius:8px;"></div><div class="skeleton-box" style="height:20px;width:88%;border-radius:8px;margin-top:12px;"></div><div class="skeleton-box" style="height:14px;width:65%;border-radius:8px;margin-top:10px;"></div></div></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Minimal Single-Row Clean White Footer -->
+    <footer class="site-footer">
+        <div class="container footer-row">
+            <div class="footer-brand">
+                <img src="../image/oluwo_logo-removebg-preview.png" alt="Oluwo of Iwoland">
+                <div class="footer-tagline"><strong>Oluwo of Iwoland</strong> &middot; Ancient Iwo Kingdom, Osun State, Nigeria</div>
+            </div>
+            <div class="footer-right">
+                <a href="../index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="activities.html">Activities</a>
+                <a href="gallery.html">Gallery</a>
+                <a href="contact.html">Contact</a>
+                <a href="../admin.html" class="social-pill fb"><i class="fas fa-user-shield"></i><span>Admin</span></a>
+                <span>&copy; 2026 OLUWO OF IWOLAND</span>
             </div>
         </div>
     </footer>
 
-    <!-- MongoDB Backend API Scripts -->
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <a href="../index.html" class="mobile-tab"><i class="fas fa-home"></i><span>Home</span></a>
+        <a href="news.html" class="mobile-tab active"><i class="fas fa-newspaper"></i><span>News</span></a>
+        <a href="activities.html" class="mobile-tab"><i class="fas fa-calendar-alt"></i><span>Activities</span></a>
+        <a href="gallery.html" class="mobile-tab"><i class="fas fa-images"></i><span>Gallery</span></a>
+        <a href="contact.html" class="mobile-tab"><i class="fas fa-envelope"></i><span>Contact</span></a>
+    </nav>
+
+    <!-- Article Reader Modal -->
+    <div id="newsReaderModal" class="royal-modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="royal-modal-panel">
+            <button type="button" class="royal-modal-close" onclick="closeNewsModal()" aria-label="Close">&times;</button>
+            <div class="royal-modal-media">
+                <img id="modalNewsImg" src="" alt="">
+            </div>
+            <div class="royal-modal-body">
+                <div class="modal-meta" id="modalNewsDate"></div>
+                <h3 id="modalNewsTitle"></h3>
+                <p id="modalNewsBody"></p>
+            </div>
+        </div>
+    </div>
+
     <script src="../api-config.js"></script>
     <script>
         const { apiRequest, formatDisplayDate } = window.OluwoAPI;
+        let allNews = [];
+        let displayedNews = [];
+        let currentSort = 'newest';
 
-        // Load news on page load
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             loadNewsFeed();
+            document.getElementById('newsSearch').addEventListener('input', applyFilters);
+            document.querySelectorAll('#newsSortTabs .seg-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('#newsSortTabs .seg-btn').forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    currentSort = btn.dataset.sort;
+                    applyFilters();
+                });
+            });
         });
 
         async function loadNewsFeed() {
-            const newsContainer = document.getElementById('news-container');
-
+            const container = document.getElementById('news-container');
+            const countPill = document.getElementById('newsCountPill');
             try {
                 const res = await apiRequest('/news');
-                const items = (res && res.items) || [];
-
-                if (items.length === 0) {
-                    newsContainer.innerHTML = `
-                        <div class="empty-state">
-                            <i class="fas fa-newspaper"></i>
-                            <h3>No News Available</h3>
-                            <p>Check back later for the latest royal news and updates from the palace.</p>
-                        </div>
-                    `;
-                    return;
-                }
-
-                newsContainer.innerHTML = '';
-
-                items.forEach((data) => {
-                    const newsCard = document.createElement('div');
-                    newsCard.className = 'news-card';
-                    newsCard.innerHTML = `
-                        <div class="news-image">
-                            <img src="${data.media || data.image || ''}" alt="${data.title || 'Royal News'}">
-                        </div>
-                        <div class="news-content">
-                            <div class="news-date">
-                                <i class="fas fa-calendar"></i> ${formatDisplayDate(data.date)}
-                            </div>
-                            <h3 class="news-title">${data.title || ''}</h3>
-                            <p class="news-excerpt">${data.content || data.excerpt || ''}</p>
-                            <button class="read-more-btn">
-                                <i class="fas fa-arrow-down"></i> Read More
-                            </button>
-                        </div>
-                    `;
-                    newsContainer.appendChild(newsCard);
-                });
-
-                // Add event listeners to all read more buttons
-                document.querySelectorAll('.read-more-btn').forEach(button => {
-                    button.addEventListener('click', function() {
-                        const excerpt = this.previousElementSibling;
-                        const isExpanded = excerpt.classList.contains('expanded');
-
-                        if (isExpanded) {
-                            excerpt.classList.remove('expanded');
-                            this.innerHTML = '<i class="fas fa-arrow-down"></i> Read More';
-                        } else {
-                            excerpt.classList.add('expanded');
-                            this.innerHTML = '<i class="fas fa-arrow-up"></i> Show Less';
-                        }
-                    });
-                });
+                allNews = (res && res.items) || [];
+                countPill.innerHTML = `<i class="fas fa-newspaper"></i><span>${allNews.length} Official Dispatches</span>`;
+                applyFilters();
             } catch (error) {
                 console.error('Error loading news:', error);
-                newsContainer.innerHTML = `
-                    <div class="empty-state">
+                countPill.innerHTML = `<i class="fas fa-exclamation-triangle"></i><span>Connection Error</span>`;
+                container.innerHTML = `
+                    <div class="empty-card">
                         <i class="fas fa-exclamation-triangle"></i>
                         <h3>Error Loading News</h3>
-                        <p>There was an error loading the news feed. Please try again later.</p>
+                        <p>There was an error loading the news feed. Please refresh shortly.</p>
                     </div>
                 `;
             }
         }
-    </script>
 
-    <script>
-        // Mobile menu toggle
-        const mobileMenuBtn = document.getElementById('mobile-menu');
-        const navMenu = document.getElementById('nav-menu');
-
-        mobileMenuBtn.addEventListener('click', () => {
-            navMenu.classList.toggle('show');
-        });
-
-        // Smooth scrolling
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function (e) {
-                e.preventDefault();
-
-                document.querySelector(this.getAttribute('href')).scrollIntoView({
-                    behavior: 'smooth'
-                });
-
-                // Close mobile menu after clicking
-                navMenu.classList.remove('show');
+        function applyFilters() {
+            const term = document.getElementById('newsSearch').value.trim().toLowerCase();
+            let list = allNews.filter((item) => {
+                if (!term) return true;
+                const hay = `${item.title || ''} ${item.excerpt || ''} ${item.content || ''}`.toLowerCase();
+                return hay.includes(term);
             });
+            if (currentSort === 'oldest') {
+                list = [...list].reverse();
+            }
+            displayedNews = list;
+            renderNews(displayedNews);
+        }
+
+        function renderNews(items) {
+            const container = document.getElementById('news-container');
+            if (items.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-card">
+                        <i class="fas fa-newspaper"></i>
+                        <h3>No Matching Dispatches</h3>
+                        <p>Try a different search term or check back later for royal updates.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = '';
+            items.forEach((data, idx) => {
+                const dateText = formatDisplayDate(data.date);
+                const fullText = data.content || data.excerpt || '';
+                const card = document.createElement('article');
+                card.className = 'editorial-card';
+                card.innerHTML = `
+                    <div class="card-media">
+                        <img src="${data.media || data.image || '../image/telu 15.jpg'}" alt="${escapeHtml(data.title || 'Royal News')}" loading="lazy">
+                        <span class="card-badge-tl badge-crimson"><i class="fas fa-crown"></i> ${escapeHtml(data.badge || 'Palace News')}</span>
+                        <span class="card-badge-br">${escapeHtml(dateText)}</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="card-meta-row">
+                            <span>Official Dispatch</span>
+                            <span class="card-chip">Iwoland</span>
+                        </div>
+                        <h3 class="card-title">${escapeHtml(data.title || 'Royal News')}</h3>
+                        <p class="card-excerpt">${escapeHtml(fullText)}</p>
+                        <div class="card-footer-row">
+                            <div class="card-date-meta">
+                                <span class="card-date-label">Published</span>
+                                <span class="card-date-value">${escapeHtml(dateText)}</span>
+                            </div>
+                            <button type="button" class="btn-ink" onclick="openNewsModal(${idx})">
+                                <span>Read More</span>
+                                <i class="fas fa-arrow-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function openNewsModal(index) {
+            const item = displayedNews[index];
+            if (!item) return;
+            document.getElementById('modalNewsImg').src = item.media || item.image || '../image/telu 15.jpg';
+            document.getElementById('modalNewsImg').alt = item.title || 'Royal News';
+            document.getElementById('modalNewsDate').textContent = `Palace Dispatch · ${formatDisplayDate(item.date)}`;
+            document.getElementById('modalNewsTitle').textContent = item.title || 'Royal News';
+            document.getElementById('modalNewsBody').textContent = item.content || item.excerpt || '';
+            const modal = document.getElementById('newsReaderModal');
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeNewsModal() {
+            const modal = document.getElementById('newsReaderModal');
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        }
+
+        document.getElementById('newsReaderModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeNewsModal();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeNewsModal();
         });
     </script>
 </body>

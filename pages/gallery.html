@@ -3,534 +3,136 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Royal Gallery - Oluwo of Iwoland</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="icon" href="./image/oluwo_logo-removebg-preview.png" type="image/png">
-    <style>
-        :root {
-            --gold: #D4AF37;
-            --red: #A52A2A;
-            --white: #FFFFFF;
-            --dark-red: #8B0000;
-            --light-gold: #E6C567;
-            --dark-gold: #B8860B;
-            --light-gray: #f5f5f5;
-            --dark-gray: #333;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: var(--white);
-            color: var(--dark-gray);
-            line-height: 1.6;
-        }
-
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 0 20px;
-        }
-
-        /* Header Styles */
-        header {
-            background: linear-gradient(135deg, var(--red), var(--dark-red));
-            color: var(--white);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
-        }
-
-        .header-content {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .logo-icon {
-            font-size: 2.5rem;
-            color: var(--gold);
-        }
-
-        .logo-text h1 {
-            font-size: 1rem;
-            font-weight: 700;
-        }
-
-        .logo-text p {
-            font-size: 0.9rem;
-            opacity: 0.9;
-        }
-
-        .logo-image img {
-            width: 100px;
-            height: auto;
-        }
-
-        nav ul {
-            display: flex;
-            list-style: none;
-            gap: 25px;
-        }
-
-        nav a {
-            color: var(--white);
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 1.1rem;
-            transition: all 0.3s ease;
-            padding: 5px 10px;
-            border-radius: 4px;
-        }
-
-        nav a:hover {
-            background: rgba(255, 255, 255, 0.1);
-            color: var(--gold);
-        }
-
-        .mobile-menu-btn {
-            display: none;
-            background: none;
-            border: none;
-            color: var(--white);
-            font-size: 1.5rem;
-            cursor: pointer;
-        }
-
-        /* Navbar Shrink on Scroll */
-        header,
-        header .header-content,
-        header .logo-image img,
-        header .logo-text h1,
-        header .logo-text p,
-        header nav a {
-            transition: all 0.3s ease;
-        }
-
-        header.scrolled {
-            padding: 2px 0;
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
-        }
-
-        header.scrolled .logo-image img {
-            width: 68px;
-        }
-
-        header.scrolled .logo-text h1 {
-            font-size: 0.9rem;
-        }
-
-        header.scrolled .logo-text p {
-            font-size: 0.78rem;
-        }
-
-        header.scrolled nav a {
-            font-size: 0.98rem;
-            padding: 4px 8px;
-        }
-
-        /* Gallery Grid */
-        .gallery-grid {
-            padding: 60px 0;
-            background: var(--white);
-        }
-
-        .gallery-container {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-            gap: 20px;
-        }
-
-        .gallery-item {
-            position: relative;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
-            transition: all 0.3s ease;
-            cursor: pointer;
-        }
-
-        .gallery-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
-        }
-
-        .gallery-image {
-            width: 100%;
-            height: 250px;
-            overflow: hidden;
-            position: relative;
-        }
-
-        .gallery-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            transition: transform 0.5s ease;
-        }
-
-        .gallery-item:hover .gallery-image img {
-            transform: scale(1.1);
-        }
-
-        .gallery-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.6);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-
-        .gallery-item:hover .gallery-overlay {
-            opacity: 1;
-        }
-
-        .view-icon {
-            font-size: 2.5rem;
-            color: var(--gold);
-            background: rgba(255, 255, 255, 0.9);
-            width: 60px;
-            height: 60px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.3s;
-        }
-
-        .view-icon:hover {
-            background: var(--gold);
-            color: var(--dark-gray);
-            transform: scale(1.1);
-        }
-
-        /* Modal */
-        .modal {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.95);
-            overflow: hidden;
-        }
-
-        .modal-content {
-            position: relative;
-            margin: auto;
-            width: 90%;
-            max-width: 1200px;
-            height: 90vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .modal-image {
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-        }
-
-        .modal-close {
-            position: absolute;
-            top: 20px;
-            right: 30px;
-            color: var(--white);
-            font-size: 40px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.3s;
-            z-index: 1001;
-        }
-
-        .modal-close:hover {
-            color: var(--gold);
-        }
-
-        .modal-nav {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--white);
-            font-size: 40px;
-            cursor: pointer;
-            padding: 20px;
-            transition: all 0.3s;
-            z-index: 1001;
-        }
-
-        .modal-nav:hover {
-            color: var(--gold);
-        }
-
-        .modal-prev {
-            left: 20px;
-        }
-
-        .modal-next {
-            right: 20px;
-        }
-
-        /* Loading and Empty States */
-        .loading {
-            text-align: center;
-            padding: 60px 0;
-            font-size: 1.2rem;
-            color: var(--dark-gray);
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 60px 0;
-            background: var(--light-gray);
-            border-radius: 15px;
-            margin: 40px 0;
-        }
-
-        .empty-state i {
-            font-size: 4rem;
-            color: var(--gold);
-            margin-bottom: 20px;
-        }
-
-        .empty-state h3 {
-            font-size: 1.5rem;
-            color: var(--dark-red);
-            margin-bottom: 10px;
-        }
-
-        .empty-state p {
-            color: #666;
-            font-size: 1.1rem;
-        }
-
-        /* Footer */
-        footer {
-            background: linear-gradient(135deg, var(--red), var(--dark-red));
-            color: var(--white);
-            padding: 40px 0 20px;
-        }
-
-        footer a {
-            color: var(--white);
-            text-decoration: none;
-        }
-
-        .footer-content {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 40px;
-            margin-bottom: 40px;
-        }
-
-        .footer-column h3 {
-            font-size: 1.5rem;
-            margin-bottom: 20px;
-            position: relative;
-            padding-bottom: 10px;
-        }
-
-        .footer-column h3::after {
-            content: '';
-            position: absolute;
-            width: 50px;
-            height: 3px;
-            background: var(--gold);
-            bottom: 0;
-            left: 0;
-        }
-
-        .copyright {
-            text-align: center;
-            padding-top: 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            font-size: 0.9rem;
-            opacity: 0.8;
-        }
-
-        /* Responsive Design */
-        @media (max-width: 768px) {
-            nav ul {
-                display: none;
-                position: absolute;
-                top: 100%;
-                left: 0;
-                width: 100%;
-                background: var(--dark-red);
-                flex-direction: column;
-                padding: 20px;
-                gap: 15px;
-                box-shadow: 0 5px 20px rgba(0, 0, 0, 0.15);
-            }
-
-            nav ul.show {
-                display: flex;
-            }
-
-            .mobile-menu-btn {
-                display: block;
-            }
-
-            .gallery-container {
-                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-                gap: 15px;
-            }
-
-            .modal-nav {
-                font-size: 30px;
-                padding: 15px;
-            }
-
-            .modal-prev {
-                left: 10px;
-            }
-
-            .modal-next {
-                right: 10px;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .gallery-container {
-                grid-template-columns: 1fr;
-            }
-
-            .gallery-image {
-                height: 200px;
-            }
-        }
-    </style>
+    <title>Royal Gallery — Oluwo of Iwoland</title>
+    <link rel="icon" href="../image/oluwo_logo-removebg-preview.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="../styles/royal-ui.css">
 </head>
 <body>
-    <!-- Header -->
-    <header>
-        <div class="header-content">
-            <div class=" container logo">
-                <div class="logo-image">
-                    <img src="/image/oluwo_logo-removebg-preview.png" alt="">
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="../index.html" class="brand-link">
+                <img src="../image/oluwo_logo-removebg-preview.png" alt="Oluwo of Iwoland Crest" class="brand-logo">
+                <div class="brand-text">
+                    <span class="brand-title">Oluwo of Iwoland</span>
+                    <span class="brand-sub">Oba Abdulrosheed Adewale Akanbi</span>
                 </div>
-                <div class="logo-text">
-                    <h1>His Imperial Majesty, Oba Abdulrosheed Adewale Akanbi</h1>
-                    <p>Oluwo of Iwoland</p>
-                </div>
-            </div>
-            
-            <nav class="container">
-                <ul id="nav-menu">
-                    <li><a href="/index.html"><i class="fas fa-home"></i> Home</a></li>
-                    <li><a href="/pages/about.html"><i class="fas fa-info-circle"></i> About</a></li>
-                    <li><a href="/pages/activities.html"><i class="fas fa-calendar-alt"></i> Activities</a></li>
-                    <li><a href="/pages/gallery.html"><i class="fas fa-images"></i> Gallery</a></li>
-                    <li><a href="/pages/news.html"><i class="fas fa-newspaper"></i> News</a></li>
-                    <li><a href="/pages/contact.html"><i class="fas fa-envelope"></i> Contact</a></li>
-                    <li><a href="/admin.html"><i class="fas fa-user-shield"></i> Admin</a></li>
-                </ul>
-                <button class="mobile-menu-btn" id="mobile-menu">
-                    <i class="fas fa-bars"></i>
-                </button>
+            </a>
+
+            <nav class="desktop-nav" aria-label="Main Navigation">
+                <a href="../index.html" class="nav-pill">Home</a>
+                <a href="about.html" class="nav-pill">About</a>
+                <a href="news.html" class="nav-pill">News</a>
+                <a href="activities.html" class="nav-pill">Activities</a>
+                <a href="gallery.html" class="nav-pill active">Gallery</a>
+                <a href="contact.html" class="nav-pill">Contact</a>
             </nav>
+
+            <div class="header-actions">
+                <a href="news.html" class="icon-circle-btn" title="Royal News" aria-label="Royal News"><i class="fas fa-newspaper"></i></a>
+                <a href="../admin.html" class="icon-circle-btn" title="Admin Portal" aria-label="Admin Portal"><i class="fas fa-user-shield"></i></a>
+                <a href="contact.html" class="header-cta"><i class="fas fa-crown"></i><span class="header-cta-label">Palace Office</span></a>
+            </div>
         </div>
     </header>
 
-    <!-- Gallery Grid -->
-    <section class="gallery-grid">
-        <div class="container">
-            <div id="loading" class="loading">
-                <i class="fas fa-spinner fa-spin"></i> Loading gallery images...
+    <!-- Editorial Page Intro -->
+    <section class="page-intro">
+        <div class="container page-intro-row">
+            <div>
+                <div class="section-eyebrow">
+                    <i class="fas fa-camera-retro"></i>
+                    <span>Palace Photo Archive</span>
+                </div>
+                <h1 class="section-heading" style="font-size: clamp(2rem, 3.8vw, 2.75rem);">Royal Gallery</h1>
+                <p class="section-sub">Ceremonies, diplomatic visits, cultural festivals, and cherished moments from His Imperial Majesty's reign.</p>
             </div>
-            <div id="galleryContainer" class="gallery-container" style="display: none;">
-                <!-- Gallery items will be loaded here -->
-            </div>
-            <div id="emptyState" class="empty-state" style="display: none;">
+            <div class="page-intro-note" id="galleryCountPill">
                 <i class="fas fa-images"></i>
-                <h3>No Images Found</h3>
-                <p>Gallery images will appear here once uploaded from the admin panel.</p>
+                <span>Loading photos...</span>
             </div>
         </div>
     </section>
 
-    <!-- Modal Lightbox -->
-    <div id="galleryModal" class="modal">
-        <span class="modal-close" onclick="closeModal()">&times;</span>
-        <span class="modal-nav modal-prev" onclick="changeSlide(-1)">&#10094;</span>
-        <span class="modal-nav modal-next" onclick="changeSlide(1)">&#10095;</span>
-        <div class="modal-content">
-            <img class="modal-image" id="modalImg" src="" alt="">
+    <main class="section-block" style="padding-top: 2.25rem;">
+        <div class="container">
+            <div class="cards-grid-3" id="galleryContainer">
+                <div class="skeleton-card"><div class="skeleton-box" style="aspect-ratio:4/3;"></div></div>
+                <div class="skeleton-card"><div class="skeleton-box" style="aspect-ratio:4/3;"></div></div>
+                <div class="skeleton-card"><div class="skeleton-box" style="aspect-ratio:4/3;"></div></div>
+                <div class="skeleton-card"><div class="skeleton-box" style="aspect-ratio:4/3;"></div></div>
+                <div class="skeleton-card"><div class="skeleton-box" style="aspect-ratio:4/3;"></div></div>
+                <div class="skeleton-card"><div class="skeleton-box" style="aspect-ratio:4/3;"></div></div>
+            </div>
         </div>
-    </div>
+    </main>
 
     <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-column">
-                    <h3>Contact Information</h3>
-                    <p><i class="fas fa-map-marker-alt"></i> Oluwo's Palace, Iwo, Osun State, Nigeria</p>
-                    <p><i class="fas fa-phone"></i> +234 123 456 7890</p>
-                    <p><i class="fas fa-envelope"></i> contact@oluwo-iwoland.org</p>
-                </div>
-
-                <div class="footer-column">
-                    <h3>Quick Links</h3>
-                    <p><a href="../index.html"><i class="fas fa-arrow-right"></i> Home</a></p>
-                    <p><a href="about.html"><i class="fas fa-arrow-right"></i> About</a></p>
-                    <p><a href="activities.html"><i class="fas fa-arrow-right"></i> Activities</a></p>
-                    <p><a href="gallery.html"><i class="fas fa-arrow-right"></i> Gallery</a></p>
-                </div>
-
-                <div class="footer-column">
-                    <h3>Visit The Palace</h3>
-                    <p>The palace of the Oluwo of Iwoland is open to visitors by appointment. Experience the rich cultural heritage and history of the Iwo Kingdom.</p>
-                </div>
+    <footer class="site-footer">
+        <div class="container footer-row">
+            <div class="footer-brand">
+                <img src="../image/oluwo_logo-removebg-preview.png" alt="Oluwo of Iwoland">
+                <div class="footer-tagline"><strong>Oluwo of Iwoland</strong> &middot; Ancient Iwo Kingdom, Osun State, Nigeria</div>
             </div>
-
-            <div class="copyright">
-                <p>&copy; 2023 Oluwo of Iwoland - All Rights Reserved | Designed with <i class="fas fa-heart" style="color: var(--gold);"></i> for the Kingdom</p>
+            <div class="footer-right">
+                <a href="../index.html">Home</a>
+                <a href="about.html">About</a>
+                <a href="news.html">News</a>
+                <a href="activities.html">Activities</a>
+                <a href="contact.html">Contact</a>
+                <a href="../admin.html" class="social-pill fb"><i class="fas fa-user-shield"></i><span>Admin</span></a>
+                <span>&copy; 2026 OLUWO OF IWOLAND</span>
             </div>
         </div>
     </footer>
 
-    <!-- MongoDB Backend API Scripts -->
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <a href="../index.html" class="mobile-tab"><i class="fas fa-home"></i><span>Home</span></a>
+        <a href="news.html" class="mobile-tab"><i class="fas fa-newspaper"></i><span>News</span></a>
+        <a href="activities.html" class="mobile-tab"><i class="fas fa-calendar-alt"></i><span>Activities</span></a>
+        <a href="gallery.html" class="mobile-tab active"><i class="fas fa-images"></i><span>Gallery</span></a>
+        <a href="contact.html" class="mobile-tab"><i class="fas fa-envelope"></i><span>Contact</span></a>
+    </nav>
+
+    <!-- Glassmorphic Gallery Lightbox Modal -->
+    <div id="galleryModal" class="royal-modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="royal-modal-panel" style="max-width: 900px;">
+            <button type="button" class="royal-modal-close" onclick="closeModal()" aria-label="Close">&times;</button>
+            <div class="royal-modal-media" style="max-height: 75vh;">
+                <button type="button" class="royal-modal-nav prev" onclick="changeSlide(-1)" aria-label="Previous"><i class="fas fa-chevron-left"></i></button>
+                <img id="modalImg" src="" alt="" style="max-height: 75vh;">
+                <button type="button" class="royal-modal-nav next" onclick="changeSlide(1)" aria-label="Next"><i class="fas fa-chevron-right"></i></button>
+            </div>
+            <div class="royal-modal-body" style="padding: 1.1rem 1.5rem;">
+                <div class="modal-meta" id="modalCounter"></div>
+                <h3 id="modalTitle" style="font-size: 1.15rem;"></h3>
+            </div>
+        </div>
+    </div>
+
     <script src="../api-config.js"></script>
     <script>
         const { apiRequest } = window.OluwoAPI;
-
-        // Global variables
         let allGalleryImages = [];
         let currentIndex = 0;
 
-        // Load gallery on page load
-        document.addEventListener('DOMContentLoaded', () => {
-            loadGallery();
-            setupEventListeners();
-        });
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        document.addEventListener('DOMContentLoaded', loadGallery);
 
         async function loadGallery() {
-            const loading = document.getElementById('loading');
-            const galleryContainer = document.getElementById('galleryContainer');
-            const emptyState = document.getElementById('emptyState');
-
+            const container = document.getElementById('galleryContainer');
+            const countPill = document.getElementById('galleryCountPill');
             try {
                 const res = await apiRequest('/gallery');
                 const items = (res && res.items) || [];
@@ -538,95 +140,88 @@
                 allGalleryImages = items.map((data) => ({
                     id: data.id,
                     src: data.src,
-                    title: data.title || '',
-                    date: data.date || ''
+                    title: data.title || 'Royal Moment',
+                    date: data.date || 'Iwo Palace'
                 }));
 
+                countPill.innerHTML = `<i class="fas fa-images"></i><span>${allGalleryImages.length} Archive Photos</span>`;
+
                 if (allGalleryImages.length === 0) {
-                    loading.style.display = 'none';
-                    emptyState.style.display = 'block';
-                } else {
-                    loading.style.display = 'none';
-                    galleryContainer.style.display = 'grid';
-                    renderGallery(allGalleryImages);
+                    container.innerHTML = `
+                        <div class="empty-card">
+                            <i class="fas fa-images"></i>
+                            <h3>No Gallery Images Yet</h3>
+                            <p>Gallery images will appear here once uploaded from the admin panel.</p>
+                        </div>
+                    `;
+                    return;
                 }
+
+                container.innerHTML = '';
+                allGalleryImages.forEach((image, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'gallery-card';
+                    card.onclick = () => openModal(index);
+                    card.innerHTML = `
+                        <img src="${image.src}" alt="${escapeHtml(image.title)}" loading="lazy">
+                        <div class="gallery-card-overlay">
+                            <span class="gallery-zoom-pill"><i class="fas fa-expand"></i></span>
+                            <div class="gallery-caption-text">
+                                <h3>${escapeHtml(image.title)}</h3>
+                                <p>${escapeHtml(image.date)}</p>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
             } catch (error) {
                 console.error('Error loading gallery:', error);
-                loading.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Error loading gallery images. Please try again.';
+                countPill.innerHTML = `<i class="fas fa-exclamation-triangle"></i><span>Connection Error</span>`;
+                container.innerHTML = `
+                    <div class="empty-card">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <h3>Error Loading Gallery</h3>
+                        <p>Could not load gallery images. Please refresh shortly.</p>
+                    </div>
+                `;
             }
         }
 
-        function renderGallery(images) {
-            const galleryContainer = document.getElementById('galleryContainer');
-            galleryContainer.innerHTML = '';
-
-            images.forEach((image, index) => {
-                const galleryItem = document.createElement('div');
-                galleryItem.className = 'gallery-item';
-                galleryItem.innerHTML = `
-                    <div class="gallery-image">
-                        <img src="${image.src}" alt="${image.title || 'Gallery Image'}" loading="lazy">
-                        <div class="gallery-overlay">
-                            <div class="view-icon" onclick="openModal(${index})">
-                                <i class="fas fa-eye"></i>
-                            </div>
-                        </div>
-                    </div>
-                `;
-                galleryContainer.appendChild(galleryItem);
-            });
-        }
-
-        function setupEventListeners() {
-            // Mobile menu
-            const mobileMenuBtn = document.getElementById('mobile-menu');
-            const navMenu = document.getElementById('nav-menu');
-
-            mobileMenuBtn.addEventListener('click', () => {
-                navMenu.classList.toggle('show');
-            });
-        }
-
         function openModal(index) {
-            currentIndex = index;
             const image = allGalleryImages[index];
             if (!image) return;
+            currentIndex = index;
             document.getElementById('modalImg').src = image.src;
-            document.getElementById('galleryModal').style.display = 'block';
+            document.getElementById('modalImg').alt = image.title;
+            document.getElementById('modalCounter').textContent = `Photo ${index + 1} of ${allGalleryImages.length} · ${image.date}`;
+            document.getElementById('modalTitle').textContent = image.title;
+            const modal = document.getElementById('galleryModal');
+            modal.classList.add('open');
+            modal.setAttribute('aria-hidden', 'false');
             document.body.style.overflow = 'hidden';
         }
 
         function closeModal() {
-            document.getElementById('galleryModal').style.display = 'none';
-            document.body.style.overflow = 'auto';
+            const modal = document.getElementById('galleryModal');
+            modal.classList.remove('open');
+            modal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
         }
 
         function changeSlide(direction) {
             if (!allGalleryImages.length) return;
-            currentIndex = (currentIndex + direction + allGalleryImages.length) % allGalleryImages.length;
-            const image = allGalleryImages[currentIndex];
-            document.getElementById('modalImg').src = image.src;
+            openModal((currentIndex + direction + allGalleryImages.length) % allGalleryImages.length);
         }
 
-        // Keyboard navigation
+        document.getElementById('galleryModal').addEventListener('click', (e) => {
+            if (e.target === e.currentTarget) closeModal();
+        });
         document.addEventListener('keydown', (e) => {
             const modal = document.getElementById('galleryModal');
-            if (modal.style.display === 'block') {
-                if (e.key === 'Escape') {
-                    closeModal();
-                } else if (e.key === 'ArrowLeft') {
-                    changeSlide(-1);
-                } else if (e.key === 'ArrowRight') {
-                    changeSlide(1);
-                }
-            }
-        });
-
-        // Close modal when clicking outside
-        document.getElementById('galleryModal').addEventListener('click', (e) => {
-            if (e.target === document.getElementById('galleryModal')) {
-                closeModal();
-            }
+            if (!modal.classList.contains('open')) return;
+            if (e.key === 'Escape') closeModal();
+            else if (e.key === 'ArrowLeft') changeSlide(-1);
+            else if (e.key === 'ArrowRight') changeSlide(1);
         });
     </script>
 </body>
