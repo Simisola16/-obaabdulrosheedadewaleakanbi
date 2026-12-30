@@ -53,14 +53,22 @@
 
   async function apiRequest(endpoint, options = {}) {
     const path = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+    const method = String(options.method || 'GET').toUpperCase();
     const headers = { ...(options.headers || {}) };
 
     if (options.body && !headers['Content-Type']) {
       headers['Content-Type'] = 'application/json';
     }
 
+    // Only attach Authorization when needed (avoids extra CORS preflights on public GETs)
+    const isProtectedGet =
+      path.startsWith('/auth') ||
+      path.startsWith('/messages') ||
+      path.startsWith('/analytics/summary');
+    const needsAuth = options.auth === true || method !== 'GET' || isProtectedGet;
+
     const token = getAuthToken();
-    if (token && !headers.Authorization) {
+    if (token && needsAuth && !headers.Authorization) {
       headers.Authorization = `Bearer ${token}`;
     }
 
