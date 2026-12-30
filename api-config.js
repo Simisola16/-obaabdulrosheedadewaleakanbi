@@ -3,7 +3,7 @@
 // ============================================================================
 (function () {
   // Production deployed Render backend API URL (used on Vercel / live domains)
-  const CUSTOM_API_URL = 'https://oluwobackend.onrender.com/api';
+  const CUSTOM_API_URL = 'https://oluwobackend-ux93.onrender.com/api';
 
   const OLUWO_TOKEN_KEY = 'oluwo_admin_token';
 
