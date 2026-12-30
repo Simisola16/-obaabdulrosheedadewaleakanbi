@@ -737,15 +737,24 @@
         let adminGalleryVisible = 24;
         let adminRecentLocations = [];
 
-        function clearHeroSlidesCache() {
+        function clearApiCache(prefix) {
             try {
                 for (let i = localStorage.length - 1; i >= 0; i--) {
                     const k = localStorage.key(i);
-                    if (k && k.includes('/hero-slides')) {
+                    if (k && k.includes(prefix)) {
                         localStorage.removeItem(k);
                     }
                 }
             } catch {}
+        }
+
+        function clearHeroSlidesCache() {
+            clearApiCache('/hero-slides');
+        }
+
+        function adminGet(endpoint) {
+            const sep = endpoint.includes('?') ? '&' : '?';
+            return apiRequest(`${endpoint}${sep}_t=${Date.now()}`, { cache: 'no-store' });
         }
 
         function escapeAttr(str) {
@@ -808,19 +817,33 @@
         });
 
         confirmDeleteBtn.addEventListener('click', async () => {
-            if (!itemToDelete) return;
+            if (!itemToDelete || confirmDeleteBtn.disabled) return;
             const { type, id } = itemToDelete;
+            itemToDelete = null;
+            const origText = confirmDeleteBtn.textContent;
+            confirmDeleteBtn.disabled = true;
+            confirmDeleteBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Deleting...';
+
             try {
                 if (type === 'settings' && id === 'hero') {
                     await apiRequest('/settings/hero', { method: 'DELETE' });
                 } else if (type === 'hero-slides') {
-                    await apiRequest(`/hero-slides/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                    try {
+                        await apiRequest(`/hero-slides/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                    } catch (err) {
+                        if (err.status !== 404) throw err;
+                    }
                     clearHeroSlidesCache();
                     hideConfirmationDialog();
                     await fetchHeroSlides();
                     return;
                 } else {
-                    await apiRequest(`/${type}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                    try {
+                        await apiRequest(`/${type}/${encodeURIComponent(id)}`, { method: 'DELETE' });
+                    } catch (err) {
+                        if (err.status !== 404) throw err;
+                    }
+                    clearApiCache(`/${type}`);
                 }
                 const el = document.querySelector(`[data-id="${id}"]`);
                 if (el) {
@@ -831,6 +854,9 @@
             } catch (error) {
                 alert(`Error deleting item: ${error.message}`);
                 hideConfirmationDialog();
+            } finally {
+                confirmDeleteBtn.disabled = false;
+                confirmDeleteBtn.textContent = origText;
             }
         });
 
@@ -1181,7 +1207,7 @@
         async function fetchHeroSlides() {
             const container = document.getElementById('hero-item-container');
             try {
-                const res = await apiRequest('/hero-slides?lite=1');
+                const res = await adminGet('/hero-slides?lite=1');
                 adminHeroSlides = (res && res.items) || [];
                 renderHeroSlidesList();
             } catch (err) {
@@ -1234,7 +1260,7 @@
 
         async function fetchNewsItems() {
             try {
-                const res = await apiRequest('/news?lite=1');
+                const res = await adminGet('/news?lite=1');
                 adminNewsItems = (res && res.items) || [];
                 adminNewsVisible = 15;
                 document.getElementById('count-news').textContent = adminNewsItems.length;
@@ -1397,7 +1423,7 @@
             const container = document.getElementById('activities-items-container');
             container.innerHTML = '';
             try {
-                const res = await apiRequest('/activities?lite=1');
+                const res = await adminGet('/activities?lite=1');
                 const items = (res && res.items) || [];
                 document.getElementById('count-activities').textContent = items.length;
                 if (!items.length) {
@@ -1554,7 +1580,7 @@
 
         async function fetchGalleryImages() {
             try {
-                const res = await apiRequest('/gallery?lite=1');
+                const res = await adminGet('/gallery?lite=1');
                 adminGalleryItems = (res && res.items) || [];
                 adminGalleryVisible = 24;
                 document.getElementById('count-gallery').textContent = adminGalleryItems.length;
@@ -1598,7 +1624,7 @@
             const container = document.getElementById('messages-items-container');
             container.innerHTML = '';
             try {
-                const res = await apiRequest('/messages');
+                const res = await adminGet('/messages');
                 const items = (res && res.items) || [];
                 document.getElementById('count-messages').textContent = items.length;
                 if (!items.length) {
@@ -1682,7 +1708,7 @@
             const countriesEl = document.getElementById('adminCountriesList');
             const statesEl = document.getElementById('adminNigeriaStatesList');
             try {
-                const data = await apiRequest('/analytics/summary?limit=200');
+                const data = await adminGet('/analytics/summary?limit=200');
                 const total = Number(data.totalViews) || 843420;
                 const countries = data.topCountries || [];
                 const states = data.nigeriaStates || [];
