@@ -481,13 +481,13 @@
     <script>
         const { fetchWithCache, resolveMediaUrl, formatDisplayDate } = window.OluwoAPI;
 
-        // Hero showcase slides (populated with MongoDB Hero image + fallbacks/gallery)
-        let heroSlides = [
-            {
-                src: 'image/telu_2-removebg-preview.png',
-                tag: 'Royal Portrait',
-                title: 'His Imperial Majesty, Oba Abdulrosheed Adewale Akanbi'
-            },
+        // Pinned Slide 1 — always stays first and is never overwritten or removed
+        const PINNED_FIRST_SLIDE = {
+            src: 'image/telu_2-removebg-preview.png',
+            tag: 'Royal Portrait',
+            title: 'His Imperial Majesty, Oba Abdulrosheed Adewale Akanbi'
+        };
+        const FALLBACK_EXTRA_SLIDES = [
             {
                 src: 'image/telu 15.jpg',
                 tag: 'Royal Heritage',
@@ -499,8 +499,24 @@
                 title: 'Progressive Leadership & Development in Iwoland'
             }
         ];
+
+        let dynamicHeroSlide = null;
+        let dynamicGallerySlides = [];
+        let heroSlides = [PINNED_FIRST_SLIDE, ...FALLBACK_EXTRA_SLIDES];
         let heroSlideIdx = 0;
         let heroTimer = null;
+
+        function rebuildHeroSlides() {
+            const nextSlides = [PINNED_FIRST_SLIDE];
+            if (dynamicHeroSlide) nextSlides.push(dynamicHeroSlide);
+            if (dynamicGallerySlides.length) {
+                nextSlides.push(...dynamicGallerySlides);
+            } else {
+                nextSlides.push(...FALLBACK_EXTRA_SLIDES);
+            }
+            heroSlides = nextSlides;
+            renderHeroSlide(heroSlideIdx < heroSlides.length ? heroSlideIdx : 0);
+        }
 
         let homeNewsItems = [];
         let homeActivities = [];
@@ -566,12 +582,12 @@
             try {
                 await fetchWithCache('/settings/hero?lite=1', (res) => {
                     if (res && res.exists && res.data && res.data.url) {
-                        heroSlides[0] = {
-                            src: resolveMediaUrl(res.data.url, 'image/telu_2-removebg-preview.png'),
+                        dynamicHeroSlide = {
+                            src: resolveMediaUrl(res.data.url, 'image/telu 15.jpg'),
                             tag: 'Official Portrait',
                             title: 'His Imperial Majesty, Oba Abdulrosheed Adewale Akanbi'
                         };
-                        if (heroSlideIdx === 0) renderHeroSlide(0);
+                        rebuildHeroSlides();
                     }
                 });
             } catch (error) {
@@ -743,15 +759,12 @@
                         date: item.date || 'Iwo Palace'
                     }));
 
-                    const extras = homeGalleryImages.slice(0, 2).map((g) => ({
+                    dynamicGallerySlides = homeGalleryImages.slice(0, 2).map((g) => ({
                         src: g.src,
                         tag: 'Palace Gallery',
                         title: g.title || 'Royal Moment from Iwo Kingdom'
                     }));
-                    if (extras.length) {
-                        heroSlides = [heroSlides[0], ...extras];
-                        renderHeroSlide(heroSlideIdx < heroSlides.length ? heroSlideIdx : 0);
-                    }
+                    rebuildHeroSlides();
 
                     container.innerHTML = '';
                     homeGalleryImages.forEach((img, idx) => {
