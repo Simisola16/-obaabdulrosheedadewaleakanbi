@@ -1,11 +1,13 @@
 // ============================================================================
-// Oluwo of Iwoland - MongoDB Backend API Client
+// Oluwo of Iwoland - High-Speed MongoDB Backend API Client (SWR + Media URLs)
 // ============================================================================
 (function () {
   // Production deployed Render backend API URL (used on Vercel / live domains)
   const CUSTOM_API_URL = 'https://oluwobackend-ux93.onrender.com/api';
 
   const OLUWO_TOKEN_KEY = 'oluwo_admin_token';
+  const CACHE_PREFIX = 'oluwo_swr_v2:';
+  const DEFAULT_CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours stale-while-revalidate
 
   function resolveApiBase() {
     if (window.OLUWO_API_URL) {
@@ -26,6 +28,15 @@
   }
 
   const API_BASE = resolveApiBase();
+  const API_ORIGIN = API_BASE.replace(/\/api\/?$/, '');
+
+  function resolveMediaUrl(value, fallback = '') {
+    if (!value || typeof value !== 'string') return fallback;
+    if (value.startsWith('/api/media/')) {
+      return `${API_ORIGIN}${value}`;
+    }
+    return value;
+  }
 
   function getAuthToken() {
     try {
@@ -98,6 +109,98 @@
     return data;
   }
 
+  // Stale-While-Revalidate cache for tiny `?lite=1` JSON responses (instant paint!)
+  async function fetchWithCache(endpoint, onData, options = {}) {
+    const path = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
+    const cacheKey = `${CACHE_PREFIX}${API_BASE}${path}`;
+    const ttlMs = options.ttlMs || DEFAULT_CACHE_TTL_MS;
+    let servedFromCache = false;
+    let cachedRaw = null;
+
+    try {
+      const stored = localStorage.getItem(cacheKey);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && parsed.ts && Date.now() - parsed.ts < ttlMs && parsed.data) {
+          cachedRaw = JSON.stringify(parsed.data);
+          servedFromCache = true;
+          if (typeof onData === 'function') {
+            onData(parsed.data, { fromCache: true });
+          }
+        }
+      }
+    } catch {
+      // ignore corrupted storage
+    }
+
+    try {
+      const fresh = await apiRequest(path);
+      const freshRaw = JSON.stringify(fresh);
+      // Only store lightweight payloads (< 300 KB) in localStorage
+      if (freshRaw.length < 300000) {
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), data: fresh }));
+        } catch {
+          // ignore storage quota errors
+        }
+      }
+      if (!servedFromCache || freshRaw !== cachedRaw) {
+        if (typeof onData === 'function') {
+          onData(fresh, { fromCache: false });
+        }
+      }
+      return fresh;
+    } catch (err) {
+      if (servedFromCache) {
+        return null; // Keep cached content visible silently
+      }
+      throw err;
+    }
+  }
+
+  // Client-side HD image compressor for faster uploads & smaller MongoDB docs
+  function compressImageFile(file, maxDimension = 1400, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      if (!file || !file.type || !file.type.startsWith('image/') || file.type === 'image/gif') {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = (err) => reject(err);
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onerror = (err) => reject(err);
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onerror = () => resolve(ev.target.result);
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDimension || height > maxDimension) {
+            const ratio = Math.min(maxDimension / width, maxDimension / height);
+            width = Math.round(width * ratio);
+            height = Math.round(height * ratio);
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          // Keep PNG alpha if PNG, otherwise convert to crisp high-efficiency JPEG
+          const outMime = file.type === 'image/png' ? 'image/webp' : 'image/jpeg';
+          let compressed = canvas.toDataURL(outMime, quality);
+          if (!compressed || compressed.length > ev.target.result.length) {
+            compressed = ev.target.result;
+          }
+          resolve(compressed);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function formatDisplayDate(value, fallback = 'No date') {
     if (!value) return fallback;
     try {
@@ -142,7 +245,6 @@
 
   function recordSiteVisitOnce() {
     try {
-      // Skip admin dashboard visits
       if (window.location.pathname.toLowerCase().includes('admin')) return;
       const key = 'oluwo_visit_recorded_v1';
       if (sessionStorage.getItem(key)) return;
@@ -153,12 +255,13 @@
         timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
       } catch {}
 
-      apiRequest('/analytics/visit', {
-        method: 'POST',
-        body: JSON.stringify({ timezone }),
-      }).catch(() => {
-        // Never disrupt visitor experience if analytics call fails
-      });
+      // Defer analytics ping slightly so critical hero/news requests get priority
+      setTimeout(() => {
+        apiRequest('/analytics/visit', {
+          method: 'POST',
+          body: JSON.stringify({ timezone }),
+        }).catch(() => {});
+      }, 1200);
     } catch {
       // ignore storage errors
     }
@@ -166,7 +269,11 @@
 
   window.OluwoAPI = {
     API_BASE,
+    API_ORIGIN,
+    resolveMediaUrl,
     apiRequest,
+    fetchWithCache,
+    compressImageFile,
     getAuthToken,
     setAuthToken,
     clearAuthToken,
@@ -175,7 +282,7 @@
     formatRelativeTime,
   };
 
-  // Smooth navbar shrink on scroll (runs on every page using api-config.js)
+  // Smooth navbar shrink on scroll
   function initStickyHeaderShrink() {
     const header = document.querySelector('header');
     if (!header) return;

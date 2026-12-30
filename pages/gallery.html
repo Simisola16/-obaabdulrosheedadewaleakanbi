@@ -7,6 +7,7 @@
     <link rel="icon" href="../image/oluwo_logo-removebg-preview.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://oluwobackend-ux93.onrender.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="../styles/royal-ui.css">
@@ -67,6 +68,12 @@
                 <div class="skeleton-card"><div class="skeleton-box" style="aspect-ratio:4/3;"></div></div>
                 <div class="skeleton-card"><div class="skeleton-box" style="aspect-ratio:4/3;"></div></div>
             </div>
+            <div class="section-center-cta" id="galleryLoadMoreWrap" style="display:none;">
+                <button type="button" class="btn-outline" id="galleryLoadMoreBtn">
+                    <span>Load More Photos</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+            </div>
         </div>
     </main>
 
@@ -116,8 +123,10 @@
 
     <script src="../api-config.js"></script>
     <script>
-        const { apiRequest } = window.OluwoAPI;
+        const { fetchWithCache, resolveMediaUrl } = window.OluwoAPI;
+        const GALLERY_PAGE_SIZE = 18;
         let allGalleryImages = [];
+        let visibleGalleryCount = GALLERY_PAGE_SIZE;
         let currentIndex = 0;
 
         function escapeHtml(str) {
@@ -128,51 +137,30 @@
                 .replace(/"/g, '&quot;');
         }
 
-        document.addEventListener('DOMContentLoaded', loadGallery);
+        document.addEventListener('DOMContentLoaded', () => {
+            loadGallery();
+            document.getElementById('galleryLoadMoreBtn').addEventListener('click', () => {
+                visibleGalleryCount += GALLERY_PAGE_SIZE;
+                renderGallerySlice();
+            });
+        });
 
         async function loadGallery() {
             const container = document.getElementById('galleryContainer');
             const countPill = document.getElementById('galleryCountPill');
             try {
-                const res = await apiRequest('/gallery');
-                const items = (res && res.items) || [];
+                await fetchWithCache('/gallery?lite=1', (res) => {
+                    const items = (res && res.items) || [];
 
-                allGalleryImages = items.map((data) => ({
-                    id: data.id,
-                    src: data.src,
-                    title: data.title || 'Royal Moment',
-                    date: data.date || 'Iwo Palace'
-                }));
+                    allGalleryImages = items.map((data) => ({
+                        id: data.id,
+                        src: resolveMediaUrl(data.src),
+                        title: data.title || 'Royal Moment',
+                        date: data.date || 'Iwo Palace'
+                    }));
 
-                countPill.innerHTML = `<i class="fas fa-images"></i><span>${allGalleryImages.length} Archive Photos</span>`;
-
-                if (allGalleryImages.length === 0) {
-                    container.innerHTML = `
-                        <div class="empty-card">
-                            <i class="fas fa-images"></i>
-                            <h3>No Gallery Images Yet</h3>
-                            <p>Gallery images will appear here once uploaded from the admin panel.</p>
-                        </div>
-                    `;
-                    return;
-                }
-
-                container.innerHTML = '';
-                allGalleryImages.forEach((image, index) => {
-                    const card = document.createElement('div');
-                    card.className = 'gallery-card';
-                    card.onclick = () => openModal(index);
-                    card.innerHTML = `
-                        <img src="${image.src}" alt="${escapeHtml(image.title)}" loading="lazy">
-                        <div class="gallery-card-overlay">
-                            <span class="gallery-zoom-pill"><i class="fas fa-expand"></i></span>
-                            <div class="gallery-caption-text">
-                                <h3>${escapeHtml(image.title)}</h3>
-                                <p>${escapeHtml(image.date)}</p>
-                            </div>
-                        </div>
-                    `;
-                    container.appendChild(card);
+                    countPill.innerHTML = `<i class="fas fa-images"></i><span>${allGalleryImages.length} Archive Photos</span>`;
+                    renderGallerySlice();
                 });
             } catch (error) {
                 console.error('Error loading gallery:', error);
@@ -184,6 +172,54 @@
                         <p>Could not load gallery images. Please refresh shortly.</p>
                     </div>
                 `;
+            }
+        }
+
+        function renderGallerySlice() {
+            const container = document.getElementById('galleryContainer');
+            const loadMoreWrap = document.getElementById('galleryLoadMoreWrap');
+            const loadMoreBtn = document.getElementById('galleryLoadMoreBtn');
+
+            if (allGalleryImages.length === 0) {
+                loadMoreWrap.style.display = 'none';
+                container.innerHTML = `
+                    <div class="empty-card">
+                        <i class="fas fa-images"></i>
+                        <h3>No Gallery Images Yet</h3>
+                        <p>Gallery images will appear here once uploaded from the admin panel.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const slice = allGalleryImages.slice(0, visibleGalleryCount);
+            const frag = document.createDocumentFragment();
+            slice.forEach((image, index) => {
+                const card = document.createElement('div');
+                card.className = 'gallery-card';
+                card.onclick = () => openModal(index);
+                card.innerHTML = `
+                    <img src="${image.src}" alt="${escapeHtml(image.title)}" loading="lazy" decoding="async">
+                    <div class="gallery-card-overlay">
+                        <span class="gallery-zoom-pill"><i class="fas fa-expand"></i></span>
+                        <div class="gallery-caption-text">
+                            <h3>${escapeHtml(image.title)}</h3>
+                            <p>${escapeHtml(image.date)}</p>
+                        </div>
+                    </div>
+                `;
+                frag.appendChild(card);
+            });
+
+            container.innerHTML = '';
+            container.appendChild(frag);
+
+            const remaining = allGalleryImages.length - slice.length;
+            if (remaining > 0) {
+                loadMoreWrap.style.display = 'flex';
+                loadMoreBtn.innerHTML = `<span>Load More Photos (${remaining} remaining)</span><i class="fas fa-chevron-down"></i>`;
+            } else {
+                loadMoreWrap.style.display = 'none';
             }
         }
 

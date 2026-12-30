@@ -7,6 +7,7 @@
     <link rel="icon" href="image/oluwo_logo-removebg-preview.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://oluwobackend-ux93.onrender.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="styles/royal-ui.css">
@@ -378,6 +379,9 @@
                 <div class="admin-panel-card">
                     <h3>Existing News Dispatches</h3>
                     <div id="news-items-container"></div>
+                    <div class="section-center-cta" id="adminNewsMoreWrap" style="display:none; margin-top:1rem;">
+                        <button type="button" class="btn-outline" id="adminNewsMoreBtn">Load More News</button>
+                    </div>
                 </div>
             </div>
 
@@ -473,6 +477,9 @@
                 <div class="admin-panel-card">
                     <h3>Existing Gallery Archive</h3>
                     <div id="gallery-items-container" class="gallery-admin-grid"></div>
+                    <div class="section-center-cta" id="adminGalleryMoreWrap" style="display:none; margin-top:1.25rem;">
+                        <button type="button" class="btn-outline" id="adminGalleryMoreBtn">Load More Photos</button>
+                    </div>
                 </div>
             </div>
 
@@ -562,6 +569,8 @@
     <script>
         const {
             apiRequest,
+            resolveMediaUrl,
+            compressImageFile,
             getAuthToken,
             setAuthToken,
             clearAuthToken,
@@ -569,6 +578,11 @@
             toDateInputValue,
             formatRelativeTime
         } = window.OluwoAPI;
+
+        let adminNewsItems = [];
+        let adminNewsVisible = 15;
+        let adminGalleryItems = [];
+        let adminGalleryVisible = 24;
 
         function escapeAttr(str) {
             return String(str ?? '')
@@ -712,12 +726,7 @@
         });
 
         function fileToBase64(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.readAsDataURL(file);
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = (err) => reject(err);
-            });
+            return compressImageFile(file, 1400, 0.82);
         }
 
         function bindPreview(inputEl, containerEl, isImgWrap = false) {
@@ -781,13 +790,13 @@
             const container = document.getElementById('hero-item-container');
             container.innerHTML = '';
             try {
-                const res = await apiRequest('/settings/hero');
+                const res = await apiRequest('/settings/hero?lite=1');
                 if (res && res.exists && res.data && res.data.url) {
                     const div = document.createElement('div');
                     div.className = 'item-card';
                     div.dataset.id = 'hero';
                     div.innerHTML = `
-                        <img src="${res.data.url}" alt="Current Hero" style="max-width:340px; border-radius:14px; border:1px solid var(--border);">
+                        <img src="${resolveMediaUrl(res.data.url)}" alt="Current Hero" style="max-width:340px; border-radius:14px; border:1px solid var(--border);" decoding="async">
                         <div class="item-actions">
                             <button type="button" class="btn-danger delete-item-btn"><i class="fas fa-trash"></i> Delete Hero Image</button>
                         </div>
@@ -841,80 +850,104 @@
             }
         });
 
+        document.getElementById('adminNewsMoreBtn').addEventListener('click', () => {
+            adminNewsVisible += 15;
+            renderAdminNewsSlice();
+        });
+
         async function fetchNewsItems() {
-            const container = document.getElementById('news-items-container');
-            container.innerHTML = '';
             try {
-                const res = await apiRequest('/news');
-                const items = (res && res.items) || [];
-                document.getElementById('count-news').textContent = items.length;
-                if (!items.length) {
-                    container.innerHTML = '<p style="color:var(--brand-muted); font-size:0.88rem;">No news dispatches yet.</p>';
-                    return;
-                }
-                items.forEach((newsData) => {
-                    const id = newsData.id;
-                    const div = document.createElement('div');
-                    div.className = 'item-card';
-                    div.dataset.id = id;
-                    div.innerHTML = `
-                        <div class="form-row-2">
-                            <div class="form-field">
-                                <label class="royal-label">Title</label>
-                                <input type="text" class="royal-input edit-news-title" value="${escapeAttr(newsData.title)}">
-                            </div>
-                            <div class="form-field">
-                                <label class="royal-label">Date</label>
-                                <input type="date" class="royal-input edit-news-date" value="${toDateInputValue(newsData.date)}">
-                            </div>
-                        </div>
-                        <div class="form-field">
-                            <label class="royal-label">Excerpt</label>
-                            <textarea class="royal-textarea edit-news-excerpt" rows="3">${escapeText(newsData.excerpt || newsData.content || '')}</textarea>
-                        </div>
-                        <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
-                            <img src="${newsData.media || newsData.image || ''}" alt="News Media" style="width:120px; height:84px; object-fit:cover; border-radius:12px; border:1px solid var(--border);" loading="lazy">
-                            <div style="flex:1; min-width:160px;">
-                                <label class="royal-label">Media Type</label>
-                                <select class="royal-select edit-news-media-type">
-                                    <option value="image" ${(newsData.mediaType || 'image') === 'image' ? 'selected' : ''}>Image</option>
-                                    <option value="video" ${newsData.mediaType === 'video' ? 'selected' : ''}>Video</option>
-                                </select>
-                            </div>
-                        </div>
-                        <div class="item-actions">
-                            <button type="button" class="btn-ink update-item-btn"><i class="fas fa-save"></i> Update</button>
-                            <button type="button" class="btn-danger delete-item-btn"><i class="fas fa-trash"></i> Delete</button>
-                        </div>
-                        <div class="msg-text item-message"></div>
-                    `;
-                    div.querySelector('.update-item-btn').addEventListener('click', async () => {
-                        const messageDiv = div.querySelector('.item-message');
-                        try {
-                            await apiRequest(`/news/${encodeURIComponent(id)}`, {
-                                method: 'PUT',
-                                body: JSON.stringify({
-                                    title: div.querySelector('.edit-news-title').value,
-                                    date: div.querySelector('.edit-news-date').value,
-                                    excerpt: div.querySelector('.edit-news-excerpt').value,
-                                    mediaType: div.querySelector('.edit-news-media-type').value,
-                                }),
-                            });
-                            messageDiv.textContent = 'Updated successfully!';
-                            messageDiv.style.color = '#15803d';
-                            setTimeout(() => { messageDiv.textContent = ''; }, 3000);
-                        } catch (err) {
-                            messageDiv.textContent = `Error: ${err.message}`;
-                            messageDiv.style.color = '#dc2626';
-                        }
-                    });
-                    div.querySelector('.delete-item-btn').addEventListener('click', () => {
-                        showConfirmationDialog({ type: 'news', id });
-                    });
-                    container.appendChild(div);
-                });
+                const res = await apiRequest('/news?lite=1');
+                adminNewsItems = (res && res.items) || [];
+                adminNewsVisible = 15;
+                document.getElementById('count-news').textContent = adminNewsItems.length;
+                renderAdminNewsSlice();
             } catch (err) {
                 console.error('Error fetching news:', err);
+            }
+        }
+
+        function renderAdminNewsSlice() {
+            const container = document.getElementById('news-items-container');
+            const moreWrap = document.getElementById('adminNewsMoreWrap');
+            const moreBtn = document.getElementById('adminNewsMoreBtn');
+            container.innerHTML = '';
+
+            if (!adminNewsItems.length) {
+                moreWrap.style.display = 'none';
+                container.innerHTML = '<p style="color:var(--brand-muted); font-size:0.88rem;">No news dispatches yet.</p>';
+                return;
+            }
+
+            const slice = adminNewsItems.slice(0, adminNewsVisible);
+            slice.forEach((newsData) => {
+                const id = newsData.id;
+                const div = document.createElement('div');
+                div.className = 'item-card';
+                div.dataset.id = id;
+                div.innerHTML = `
+                    <div class="form-row-2">
+                        <div class="form-field">
+                            <label class="royal-label">Title</label>
+                            <input type="text" class="royal-input edit-news-title" value="${escapeAttr(newsData.title)}">
+                        </div>
+                        <div class="form-field">
+                            <label class="royal-label">Date</label>
+                            <input type="date" class="royal-input edit-news-date" value="${toDateInputValue(newsData.date)}">
+                        </div>
+                    </div>
+                    <div class="form-field">
+                        <label class="royal-label">Excerpt</label>
+                        <textarea class="royal-textarea edit-news-excerpt" rows="3">${escapeText(newsData.excerpt || newsData.content || '')}</textarea>
+                    </div>
+                    <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+                        <img src="${resolveMediaUrl(newsData.media || newsData.image)}" alt="News Media" style="width:120px; height:84px; object-fit:cover; border-radius:12px; border:1px solid var(--border);" loading="lazy" decoding="async">
+                        <div style="flex:1; min-width:160px;">
+                            <label class="royal-label">Media Type</label>
+                            <select class="royal-select edit-news-media-type">
+                                <option value="image" ${(newsData.mediaType || 'image') === 'image' ? 'selected' : ''}>Image</option>
+                                <option value="video" ${newsData.mediaType === 'video' ? 'selected' : ''}>Video</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button type="button" class="btn-ink update-item-btn"><i class="fas fa-save"></i> Update</button>
+                        <button type="button" class="btn-danger delete-item-btn"><i class="fas fa-trash"></i> Delete</button>
+                    </div>
+                    <div class="msg-text item-message"></div>
+                `;
+                div.querySelector('.update-item-btn').addEventListener('click', async () => {
+                    const messageDiv = div.querySelector('.item-message');
+                    try {
+                        await apiRequest(`/news/${encodeURIComponent(id)}`, {
+                            method: 'PUT',
+                            body: JSON.stringify({
+                                title: div.querySelector('.edit-news-title').value,
+                                date: div.querySelector('.edit-news-date').value,
+                                excerpt: div.querySelector('.edit-news-excerpt').value,
+                                mediaType: div.querySelector('.edit-news-media-type').value,
+                            }),
+                        });
+                        messageDiv.textContent = 'Updated successfully!';
+                        messageDiv.style.color = '#15803d';
+                        setTimeout(() => { messageDiv.textContent = ''; }, 3000);
+                    } catch (err) {
+                        messageDiv.textContent = `Error: ${err.message}`;
+                        messageDiv.style.color = '#dc2626';
+                    }
+                });
+                div.querySelector('.delete-item-btn').addEventListener('click', () => {
+                    showConfirmationDialog({ type: 'news', id });
+                });
+                container.appendChild(div);
+            });
+
+            const remaining = adminNewsItems.length - slice.length;
+            if (remaining > 0) {
+                moreWrap.style.display = 'flex';
+                moreBtn.textContent = `Load More News (${remaining} remaining)`;
+            } else {
+                moreWrap.style.display = 'none';
             }
         }
 
@@ -984,7 +1017,7 @@
             const container = document.getElementById('activities-items-container');
             container.innerHTML = '';
             try {
-                const res = await apiRequest('/activities');
+                const res = await apiRequest('/activities?lite=1');
                 const items = (res && res.items) || [];
                 document.getElementById('count-activities').textContent = items.length;
                 if (!items.length) {
@@ -1019,7 +1052,7 @@
                             <textarea class="royal-textarea edit-activity-desc" rows="3">${escapeText(act.desc)}</textarea>
                         </div>
                         <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
-                            <img src="${act.media || act.image || ''}" alt="Activity" style="width:120px; height:84px; object-fit:cover; border-radius:12px; border:1px solid var(--border);" loading="lazy">
+                            <img src="${resolveMediaUrl(act.media || act.image)}" alt="Activity" style="width:120px; height:84px; object-fit:cover; border-radius:12px; border:1px solid var(--border);" loading="lazy" decoding="async">
                             <div style="flex:1; min-width:160px;">
                                 <label class="royal-label">Media Type</label>
                                 <select class="royal-select edit-activity-media-type">
@@ -1134,25 +1167,49 @@
             }
         });
 
+        document.getElementById('adminGalleryMoreBtn').addEventListener('click', () => {
+            adminGalleryVisible += 24;
+            renderAdminGallerySlice();
+        });
+
         async function fetchGalleryImages() {
-            const container = document.getElementById('gallery-items-container');
-            container.innerHTML = '';
             try {
-                const res = await apiRequest('/gallery');
-                const items = (res && res.items) || [];
-                document.getElementById('count-gallery').textContent = items.length;
-                items.forEach((imgData) => {
-                    const div = document.createElement('div');
-                    div.className = 'gallery-thumb';
-                    div.dataset.id = imgData.id;
-                    div.innerHTML = `<img src="${imgData.src}" alt="${escapeAttr(imgData.title || 'Gallery')}" loading="lazy"><button type="button" class="thumb-remove" title="Delete">&times;</button>`;
-                    div.querySelector('.thumb-remove').addEventListener('click', () => {
-                        showConfirmationDialog({ type: 'gallery', id: imgData.id });
-                    });
-                    container.appendChild(div);
-                });
+                const res = await apiRequest('/gallery?lite=1');
+                adminGalleryItems = (res && res.items) || [];
+                adminGalleryVisible = 24;
+                document.getElementById('count-gallery').textContent = adminGalleryItems.length;
+                renderAdminGallerySlice();
             } catch (err) {
                 console.error('Error fetching gallery:', err);
+            }
+        }
+
+        function renderAdminGallerySlice() {
+            const container = document.getElementById('gallery-items-container');
+            const moreWrap = document.getElementById('adminGalleryMoreWrap');
+            const moreBtn = document.getElementById('adminGalleryMoreBtn');
+            container.innerHTML = '';
+
+            const slice = adminGalleryItems.slice(0, adminGalleryVisible);
+            const frag = document.createDocumentFragment();
+            slice.forEach((imgData) => {
+                const div = document.createElement('div');
+                div.className = 'gallery-thumb';
+                div.dataset.id = imgData.id;
+                div.innerHTML = `<img src="${resolveMediaUrl(imgData.src)}" alt="${escapeAttr(imgData.title || 'Gallery')}" loading="lazy" decoding="async"><button type="button" class="thumb-remove" title="Delete">&times;</button>`;
+                div.querySelector('.thumb-remove').addEventListener('click', () => {
+                    showConfirmationDialog({ type: 'gallery', id: imgData.id });
+                });
+                frag.appendChild(div);
+            });
+            container.appendChild(frag);
+
+            const remaining = adminGalleryItems.length - slice.length;
+            if (remaining > 0) {
+                moreWrap.style.display = 'flex';
+                moreBtn.textContent = `Load More Photos (${remaining} remaining)`;
+            } else {
+                moreWrap.style.display = 'none';
             }
         }
 

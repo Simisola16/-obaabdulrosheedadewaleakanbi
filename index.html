@@ -8,6 +8,7 @@
     <link rel="icon" href="image/oluwo_logo-removebg-preview.png" type="image/png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://oluwobackend-ux93.onrender.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="styles/royal-ui.css">
@@ -118,7 +119,7 @@
 
                 <div class="showcase-frame">
                     <div class="showcase-stage" id="heroShowcaseStage">
-                        <img id="heroShowcaseImg" src="image/telu_2-removebg-preview.png" alt="His Imperial Majesty, Oluwo of Iwoland" class="showcase-slide-img">
+                        <img id="heroShowcaseImg" src="image/telu_2-removebg-preview.png" alt="His Imperial Majesty, Oluwo of Iwoland" class="showcase-slide-img" fetchpriority="high" decoding="async">
                         <div class="showcase-scrim"></div>
 
                         <div class="showcase-dots" id="heroShowcaseDots" aria-label="Showcase slides"></div>
@@ -478,7 +479,7 @@
     <!-- MongoDB Backend API Scripts -->
     <script src="api-config.js"></script>
     <script>
-        const { apiRequest, formatDisplayDate } = window.OluwoAPI;
+        const { fetchWithCache, resolveMediaUrl, formatDisplayDate } = window.OluwoAPI;
 
         // Hero showcase slides (populated with MongoDB Hero image + fallbacks/gallery)
         let heroSlides = [
@@ -563,15 +564,16 @@
 
         async function loadHeroImage() {
             try {
-                const res = await apiRequest('/settings/hero');
-                if (res && res.exists && res.data && res.data.url) {
-                    heroSlides[0] = {
-                        src: res.data.url,
-                        tag: 'Official Portrait',
-                        title: 'His Imperial Majesty, Oba Abdulrosheed Adewale Akanbi'
-                    };
-                    if (heroSlideIdx === 0) renderHeroSlide(0);
-                }
+                await fetchWithCache('/settings/hero?lite=1', (res) => {
+                    if (res && res.exists && res.data && res.data.url) {
+                        heroSlides[0] = {
+                            src: resolveMediaUrl(res.data.url, 'image/telu_2-removebg-preview.png'),
+                            tag: 'Official Portrait',
+                            title: 'His Imperial Majesty, Oba Abdulrosheed Adewale Akanbi'
+                        };
+                        if (heroSlideIdx === 0) renderHeroSlide(0);
+                    }
+                });
             } catch (error) {
                 console.error('Error loading hero image:', error);
             }
@@ -581,55 +583,57 @@
             const container = document.getElementById('home-news-grid');
             const countLabel = document.getElementById('heroNewsCountLabel');
             try {
-                const res = await apiRequest('/news?limit=6');
-                homeNewsItems = (res && res.items) || [];
-                if (res && typeof res.total === 'number' && countLabel) {
-                    countLabel.textContent = `${res.total} official dispatches from Iwo Palace`;
-                }
+                await fetchWithCache('/news?limit=6&lite=1', (res) => {
+                    homeNewsItems = (res && res.items) || [];
+                    if (res && typeof res.total === 'number' && countLabel) {
+                        countLabel.textContent = `${res.total} official dispatches from Iwo Palace`;
+                    }
 
-                if (homeNewsItems.length === 0) {
-                    container.innerHTML = `
-                        <div class="empty-card">
-                            <i class="fas fa-newspaper"></i>
-                            <h3>No Dispatches Yet</h3>
-                            <p>Check back soon for the latest news and announcements from the Royal Palace.</p>
-                        </div>
-                    `;
-                    return;
-                }
-
-                container.innerHTML = '';
-                homeNewsItems.forEach((data, idx) => {
-                    const card = document.createElement('article');
-                    card.className = 'editorial-card';
-                    const dateText = formatDisplayDate(data.date);
-                    const summary = data.excerpt || data.content || '';
-                    card.innerHTML = `
-                        <div class="card-media">
-                            <img src="${data.media || data.image || 'image/telu 15.jpg'}" alt="${escapeHtml(data.title || 'Royal News')}" loading="lazy">
-                            <span class="card-badge-tl badge-crimson"><i class="fas fa-crown"></i> ${escapeHtml(data.badge || 'Palace News')}</span>
-                            <span class="card-badge-br">${escapeHtml(dateText)}</span>
-                        </div>
-                        <div class="card-body">
-                            <div class="card-meta-row">
-                                <span>Official Dispatch</span>
-                                <span class="card-chip">Iwo Palace</span>
+                    if (homeNewsItems.length === 0) {
+                        container.innerHTML = `
+                            <div class="empty-card">
+                                <i class="fas fa-newspaper"></i>
+                                <h3>No Dispatches Yet</h3>
+                                <p>Check back soon for the latest news and announcements from the Royal Palace.</p>
                             </div>
-                            <h3 class="card-title">${escapeHtml(data.title || 'Royal Update')}</h3>
-                            <p class="card-excerpt">${escapeHtml(summary)}</p>
-                            <div class="card-footer-row">
-                                <div class="card-date-meta">
-                                    <span class="card-date-label">Published</span>
-                                    <span class="card-date-value">${escapeHtml(dateText)}</span>
+                        `;
+                        return;
+                    }
+
+                    container.innerHTML = '';
+                    homeNewsItems.forEach((data, idx) => {
+                        const card = document.createElement('article');
+                        card.className = 'editorial-card';
+                        const dateText = formatDisplayDate(data.date);
+                        const summary = data.excerpt || data.content || '';
+                        const imgSrc = resolveMediaUrl(data.media || data.image, 'image/telu 15.jpg');
+                        card.innerHTML = `
+                            <div class="card-media">
+                                <img src="${imgSrc}" alt="${escapeHtml(data.title || 'Royal News')}" loading="lazy" decoding="async">
+                                <span class="card-badge-tl badge-crimson"><i class="fas fa-crown"></i> ${escapeHtml(data.badge || 'Palace News')}</span>
+                                <span class="card-badge-br">${escapeHtml(dateText)}</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="card-meta-row">
+                                    <span>Official Dispatch</span>
+                                    <span class="card-chip">Iwo Palace</span>
                                 </div>
-                                <button type="button" class="btn-ink" onclick="openNewsModal(${idx})">
-                                    <span>Read Story</span>
-                                    <i class="fas fa-arrow-right"></i>
-                                </button>
+                                <h3 class="card-title">${escapeHtml(data.title || 'Royal Update')}</h3>
+                                <p class="card-excerpt">${escapeHtml(summary)}</p>
+                                <div class="card-footer-row">
+                                    <div class="card-date-meta">
+                                        <span class="card-date-label">Published</span>
+                                        <span class="card-date-value">${escapeHtml(dateText)}</span>
+                                    </div>
+                                    <button type="button" class="btn-ink" onclick="openNewsModal(${idx})">
+                                        <span>Read Story</span>
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </div>
                             </div>
-                        </div>
-                    `;
-                    container.appendChild(card);
+                        `;
+                        container.appendChild(card);
+                    });
                 });
             } catch (error) {
                 console.error('Error loading news:', error);
@@ -657,9 +661,10 @@
         async function loadActivities() {
             const container = document.getElementById('home-activities-grid');
             try {
-                const res = await apiRequest('/activities?limit=6');
-                homeActivities = (res && res.items) || [];
-                renderHomeActivities('all');
+                await fetchWithCache('/activities?limit=6&lite=1', (res) => {
+                    homeActivities = (res && res.items) || [];
+                    renderHomeActivities('all');
+                });
             } catch (error) {
                 console.error('Error loading activities:', error);
                 container.innerHTML = `
@@ -694,11 +699,12 @@
             list.forEach((data) => {
                 const status = data.status || 'upcoming';
                 const badgeClass = status === 'upcoming' ? 'badge-gold' : 'badge-white';
+                const imgSrc = resolveMediaUrl(data.media || data.image, 'image/telu 15.jpg');
                 const card = document.createElement('article');
                 card.className = 'editorial-card';
                 card.innerHTML = `
                     <div class="card-media">
-                        <img src="${data.media || data.image || 'image/telu 15.jpg'}" alt="${escapeHtml(data.title || 'Royal Activity')}" loading="lazy">
+                        <img src="${imgSrc}" alt="${escapeHtml(data.title || 'Royal Activity')}" loading="lazy" decoding="async">
                         <span class="card-badge-tl ${badgeClass}">${escapeHtml(status)}</span>
                     </div>
                     <div class="card-body">
@@ -727,43 +733,43 @@
         async function loadGallery() {
             const container = document.getElementById('home-gallery-grid');
             try {
-                const res = await apiRequest('/gallery?limit=6');
-                const items = (res && res.items) || [];
-                if (items.length === 0) return;
+                await fetchWithCache('/gallery?limit=6&lite=1', (res) => {
+                    const items = (res && res.items) || [];
+                    if (items.length === 0) return;
 
-                homeGalleryImages = items.map((item) => ({
-                    src: item.src,
-                    title: item.title || 'Royal Moment',
-                    date: item.date || 'Iwo Palace'
-                }));
+                    homeGalleryImages = items.map((item) => ({
+                        src: resolveMediaUrl(item.src),
+                        title: item.title || 'Royal Moment',
+                        date: item.date || 'Iwo Palace'
+                    }));
 
-                // Enrich hero carousel with top 2 latest gallery highlights
-                const extras = homeGalleryImages.slice(0, 2).map((g) => ({
-                    src: g.src,
-                    tag: 'Palace Gallery',
-                    title: g.title || 'Royal Moment from Iwo Kingdom'
-                }));
-                if (extras.length) {
-                    heroSlides = [heroSlides[0], ...extras];
-                    renderHeroSlide(heroSlideIdx < heroSlides.length ? heroSlideIdx : 0);
-                }
+                    const extras = homeGalleryImages.slice(0, 2).map((g) => ({
+                        src: g.src,
+                        tag: 'Palace Gallery',
+                        title: g.title || 'Royal Moment from Iwo Kingdom'
+                    }));
+                    if (extras.length) {
+                        heroSlides = [heroSlides[0], ...extras];
+                        renderHeroSlide(heroSlideIdx < heroSlides.length ? heroSlideIdx : 0);
+                    }
 
-                container.innerHTML = '';
-                homeGalleryImages.forEach((img, idx) => {
-                    const card = document.createElement('div');
-                    card.className = 'gallery-card';
-                    card.onclick = () => openGalleryModal(idx);
-                    card.innerHTML = `
-                        <img src="${img.src}" alt="${escapeHtml(img.title)}" loading="lazy">
-                        <div class="gallery-card-overlay">
-                            <span class="gallery-zoom-pill"><i class="fas fa-expand"></i></span>
-                            <div class="gallery-caption-text">
-                                <h3>${escapeHtml(img.title)}</h3>
-                                <p>${escapeHtml(img.date)}</p>
+                    container.innerHTML = '';
+                    homeGalleryImages.forEach((img, idx) => {
+                        const card = document.createElement('div');
+                        card.className = 'gallery-card';
+                        card.onclick = () => openGalleryModal(idx);
+                        card.innerHTML = `
+                            <img src="${img.src}" alt="${escapeHtml(img.title)}" loading="lazy" decoding="async">
+                            <div class="gallery-card-overlay">
+                                <span class="gallery-zoom-pill"><i class="fas fa-expand"></i></span>
+                                <div class="gallery-caption-text">
+                                    <h3>${escapeHtml(img.title)}</h3>
+                                    <p>${escapeHtml(img.date)}</p>
+                                </div>
                             </div>
-                        </div>
-                    `;
-                    container.appendChild(card);
+                        `;
+                        container.appendChild(card);
+                    });
                 });
             } catch (error) {
                 console.error('Error loading gallery:', error);
@@ -794,7 +800,7 @@
             if (!item) return;
             modalMode = 'news';
             modalIndex = index;
-            document.getElementById('royalModalImg').src = item.media || item.image || 'image/telu 15.jpg';
+            document.getElementById('royalModalImg').src = resolveMediaUrl(item.media || item.image, 'image/telu 15.jpg');
             document.getElementById('royalModalImg').alt = item.title || 'Royal News';
             document.getElementById('royalModalMeta').textContent = `Palace Dispatch · ${formatDisplayDate(item.date)}`;
             document.getElementById('royalModalTitle').textContent = item.title || 'Royal News';
